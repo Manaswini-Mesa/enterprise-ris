@@ -80,7 +80,7 @@ export function DayCalendar({ date, cols, appts, blocks, byRoom, canMove, canOve
             )}
           </div>
         ))}
-      <div className="overflow-x-auto rounded-lg border border-line bg-white">
+      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         <div className="grid min-w-max" style={{ gridTemplateColumns: `56px repeat(${cols.length}, minmax(150px, 1fr))` }}>
           <div className="sticky left-0 z-10 border-b border-line bg-canvas" />
           {cols.map((c) => (
@@ -89,7 +89,7 @@ export function DayCalendar({ date, cols, appts, blocks, byRoom, canMove, canOve
               {c.sub && <div className="truncate text-[11px] text-muted">{c.sub}</div>}
             </div>
           ))}
-          <div className="sticky left-0 z-10 bg-white" style={{ height: rows * ROW }}>
+          <div className="sticky left-0 z-10 bg-surface" style={{ height: rows * ROW }}>
             {Array.from({ length: (END - START) / 60 }, (_, i) => (
               <div key={i} className="absolute right-1 text-[10px] text-muted tabular" style={{ top: i * 4 * ROW - 1 }}>{pad(7 + i)}:00</div>
             ))}
@@ -124,7 +124,7 @@ export function DayCalendar({ date, cols, appts, blocks, byRoom, canMove, canOve
                     onDragEnd={() => setDrag(null)}
                     title={`${a.no} · ${hm(a.start)}–${hm(a.end)} · ${a.patient} · ${a.procedure} · ${a.status.replace(/_/g, " ").toLowerCase()}`}
                     className={cx("absolute inset-x-1 z-[1] overflow-hidden rounded border-l-4 px-1.5 py-0.5 text-[11px] leading-tight shadow-sm hover:z-[2] hover:shadow",
-                      TONE[a.status] ?? "border-brand bg-white", a.priority === "EMERGENCY" && "ring-1 ring-crit", canMove && a.movable && "cursor-grab")}
+                      TONE[a.status] ?? "border-brand bg-surface", a.priority === "EMERGENCY" && "ring-1 ring-crit", canMove && a.movable && "cursor-grab")}
                     style={{ top: ((s - START) / 15) * ROW + 1, height: ((e - s) / 15) * ROW - 2 }}>
                     <div className="truncate font-medium text-navy">{hm(a.start)} {a.patient}</div>
                     <div className="truncate text-muted">{a.procedure}</div>

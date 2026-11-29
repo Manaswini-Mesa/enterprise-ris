@@ -40,7 +40,7 @@ export default async function RostersPage({ searchParams }: { searchParams: Prom
       <Tabs tabs={[{ href: href({ tab: "doctor" }), label: "Radiologists", active: kind === "doctor" }, { href: href({ tab: "tech" }), label: "Technicians", active: kind === "tech" }]} />
 
       {people.length === 0 ? <EmptyState title="No staff found" /> : (
-        <div className="mb-4 overflow-x-auto rounded-lg border border-line bg-white">
+        <div className="mb-4 overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full min-w-[960px] border-collapse text-sm">
             <thead><tr>
               <th className="border-b border-line bg-canvas px-3 py-2 text-left text-xs font-semibold text-muted">{kind === "doctor" ? "Radiologist" : "Technician"}</th>

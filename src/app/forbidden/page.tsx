@@ -4,7 +4,7 @@ export default async function Forbidden({ searchParams }: { searchParams: Promis
   const { need } = await searchParams;
   return (
     <main className="grid min-h-screen place-items-center p-6">
-      <div className="max-w-md rounded-lg border border-line bg-white p-6 text-center">
+      <div className="max-w-md rounded-lg border border-line bg-surface p-6 text-center">
         <h1 className="text-lg font-semibold text-navy">Access restricted</h1>
         <p className="mt-2 text-sm text-muted">
           Your current role does not include access to this page{need ? <> (<code>{need}</code>)</> : null}. If you hold another role,

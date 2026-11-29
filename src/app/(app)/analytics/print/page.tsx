@@ -12,7 +12,7 @@ export default async function PrintReport({ searchParams }: { searchParams: Prom
   const f = parseFilters(await searchParams);
   const sets = await Promise.all(DATASETS.map((k) => dataset(db, actor, k, f)));
   return (
-    <article className="mx-auto max-w-4xl bg-white p-8 text-sm">
+    <article className="mx-auto max-w-4xl bg-surface p-8 text-sm">
       <div className="no-print mb-4 flex justify-end"><PrintButton /></div>
       <header className="mb-6 border-b border-line pb-3">
         <h1 className="text-xl font-semibold text-navy">Radiology department report</h1>

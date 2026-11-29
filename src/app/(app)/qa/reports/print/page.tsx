@@ -22,7 +22,7 @@ export default async function PrintReport({ searchParams }: { searchParams: Prom
     const range = normaliseRange(sp.from, sp.to, 90);
     const r = await generateQaReport(actor, sp.type ?? "", { ...range, modalityId: sp.modality || null });
     return (
-      <div className="bg-white p-4">
+      <div className="bg-surface p-4">
         <style>{PRINT_CSS}</style>
         <div className="mb-3 flex items-start justify-between gap-4">
           <div>

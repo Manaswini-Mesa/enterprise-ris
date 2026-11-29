@@ -4,42 +4,51 @@
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --color-navy: #183b56;
-  --color-brand: #3478a6;
-  --color-brand-soft: #eaf2f8;
-  --color-canvas: #f5f7fa;
-  --color-ink: #334155;
-  --color-muted: #64748b;
-  --color-line: #e2e8f0;
+  /* Dark theme (default). `navy` is the heading/emphasis ink; `sidebar` is the app chrome. */
+  --color-sidebar: #0a111d;
+  --color-surface: #121b2b;
+  --color-navy: #e6edf5;
+  --color-brand: #5b9bd5;
+  --color-brand-soft: #172a40;
+  --color-canvas: #0d1522;
+  --color-ink: #cbd5e1;
+  --color-muted: #94a3b8;
+  --color-line: #24324a;
 
   /* modules */
-  --color-ma: #3478a6;
-  --color-ma-soft: #eaf2f8;
-  --color-rad: #23877d;
-  --color-rad-soft: #e8f4f1;
-  --color-peer: #7866a6;
-  --color-peer-soft: #f0edf7;
-  --color-qa: #b98538;
-  --color-qa-soft: #faf3e7;
+  --color-ma: #5b9bd5;
+  --color-ma-soft: #172a40;
+  --color-rad: #3fb5a8;
+  --color-rad-soft: #10302d;
+  --color-peer: #a797d6;
+  --color-peer-soft: #25203a;
+  --color-qa: #d9a85b;
+  --color-qa-soft: #2f2617;
 
-  /* status */
-  --color-ok: #24845b;
-  --color-ok-soft: #e7f4ed;
-  --color-warn: #b07a1f; /* darkened from #D49A35 for text contrast; #D49A35 used for fills */
+  /* status (lightened for contrast on dark surfaces) */
+  --color-ok: #4cc38a;
+  --color-ok-soft: #12301f;
+  --color-warn: #e3b158;
   --color-warn-fill: #d49a35;
-  --color-warn-soft: #fbf3e4;
-  --color-crit: #c74747;
-  --color-crit-soft: #fbeaea;
-  --color-info: #3478a6;
-  --color-info-soft: #eaf2f8;
-  --color-neutral: #64748b;
-  --color-neutral-soft: #f1f5f9;
+  --color-warn-soft: #33270f;
+  --color-crit: #f07a7a;
+  --color-crit-soft: #3a1717;
+  --color-info: #5b9bd5;
+  --color-info-soft: #172a40;
+  --color-neutral: #94a3b8;
+  --color-neutral-soft: #1e293b;
 }
 
+:root {
+  color-scheme: dark; /* native inputs, date pickers and scrollbars render dark */
+}
 html,
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
+}
+::selection {
+  background: #2b4a6b;
 }
 body {
   font-family: var(--font-sans);
@@ -54,7 +63,18 @@ body {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+/* Printed reports and PDFs stay light and high-contrast. */
 @media print {
+  :root {
+    color-scheme: light;
+    --color-surface: #ffffff;
+    --color-canvas: #ffffff;
+    --color-ink: #1e293b;
+    --color-navy: #0f172a;
+    --color-muted: #475569;
+    --color-line: #cbd5e1;
+    --color-brand: #3478a6;
+  }
   .no-print {
     display: none !important;
   }

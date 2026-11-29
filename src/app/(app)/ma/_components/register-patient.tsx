@@ -63,7 +63,7 @@ export function RegisterPatientForm({ action }: { action: (fd: FormData) => Prom
       {cands && (
         <div className="space-y-2 rounded-md border border-warn-fill/40 bg-warn-soft p-3" role="alert">
           <div className="text-sm font-semibold text-warn">Possible duplicate: {res?.error}</div>
-          <ul className="divide-y divide-line rounded-md border border-line bg-white">
+          <ul className="divide-y divide-line rounded-md border border-line bg-surface">
             {cands.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
                 <div>

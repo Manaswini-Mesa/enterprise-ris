@@ -30,7 +30,7 @@ export default async function PrintReportPage({ params }: { params: Promise<{ id
         <Link href={`/radiology/studies/${r.study_id}`} className={btnCls.secondary}>Back to study</Link>
         <PrintButton />
       </div>
-      <article className="rounded-lg border border-line bg-white p-8 text-[13px] leading-relaxed text-ink print:border-0 print:p-0">
+      <article className="rounded-lg border border-line bg-surface p-8 text-[13px] leading-relaxed text-ink print:border-0 print:p-0">
         <header className="mb-5 border-b-2 border-navy pb-3">
           <div className="text-lg font-semibold text-navy">{r.hospital_name}</div>
           <div className="text-xs text-muted">Department of Radiology & Imaging · Radiology report</div>

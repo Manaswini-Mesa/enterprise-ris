@@ -122,7 +122,7 @@ export function ActionButton({
           {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}{children}
         </button>
       ) : (
-        <div className="flex min-w-64 flex-col gap-1.5 rounded-md border border-line bg-white p-2 shadow-sm">
+        <div className="flex min-w-64 flex-col gap-1.5 rounded-md border border-line bg-surface p-2 shadow-sm">
           <label className="text-xs font-medium">{reasonLabel}
             <textarea autoFocus rows={2} className={cx(inputCls, "mt-1")} value={reason} onChange={(e) => setReason(e.target.value)} />
           </label>
@@ -202,7 +202,7 @@ export function DataTable({
           <button type="button" onClick={exportCsv} className={btnCls.secondary}><Download className="h-4 w-4" aria-hidden />CSV</button>
         )}
       </div>
-      <div className="overflow-x-auto rounded-lg border border-line bg-white">
+      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr>

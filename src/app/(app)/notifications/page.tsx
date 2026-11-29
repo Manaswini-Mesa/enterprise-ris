@@ -27,9 +27,9 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
         <div>
           {cats.length > 1 && (
             <div className="mb-3 flex flex-wrap gap-1.5 text-xs">
-              <Link href={`?show=${show}`} className={cx("rounded-full px-2.5 py-1 ring-1 ring-line", !category && "bg-navy text-white")}>All</Link>
+              <Link href={`?show=${show}`} className={cx("rounded-full px-2.5 py-1 ring-1 ring-line", !category && "bg-sidebar text-white")}>All</Link>
               {cats.map((c) => (
-                <Link key={c} href={`?show=${show}&category=${c}`} className={cx("rounded-full px-2.5 py-1 ring-1 ring-line", category === c && "bg-navy text-white")}>{label(c)}</Link>
+                <Link key={c} href={`?show=${show}&category=${c}`} className={cx("rounded-full px-2.5 py-1 ring-1 ring-line", category === c && "bg-sidebar text-white")}>{label(c)}</Link>
               ))}
             </div>
           )}
@@ -38,7 +38,7 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
               New alerts from scheduling, reporting, peer review, QA and background jobs appear here.
             </EmptyState>
           ) : (
-            <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-white">
+            <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
               {rows.map((n) => (
                 <li key={n.id} className={cx("flex gap-3 px-4 py-3", !n.read_at && "bg-brand-soft/40")}>
                   <div className="pt-0.5">

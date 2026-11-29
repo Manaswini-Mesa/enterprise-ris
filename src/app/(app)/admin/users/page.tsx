@@ -92,7 +92,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                   <tr><Td colSpan={roleIds.length + 1} className="bg-canvas text-xs font-semibold uppercase tracking-wide text-muted">{m}</Td></tr>
                   {Object.entries(PERMISSIONS).filter(([, [mod]]) => mod === m).map(([p, [, desc]]) => (
                     <tr key={p}>
-                      <Td className="sticky left-0 bg-white"><div className="text-sm">{desc}</div><code className="text-[11px] text-muted">{p}</code></Td>
+                      <Td className="sticky left-0 bg-surface"><div className="text-sm">{desc}</div><code className="text-[11px] text-muted">{p}</code></Td>
                       {roleIds.map((r) => (
                         <Td key={r} className="text-center">
                           <PermToggle checked={has.has(`${r}|${p}`)} label={`${ROLES[r]}: ${desc}`} action={setPermissionAction.bind(null, r, p)} />

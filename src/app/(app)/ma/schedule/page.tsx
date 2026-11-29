@@ -159,7 +159,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
             const h = hol.find((x) => x.holiday_date === d);
             return (
               <Link key={d} href={q({ view: "day", date: d })}
-                className={cx("min-h-20 rounded border p-1.5 hover:border-brand", inMonth ? "border-line bg-white" : "border-transparent bg-canvas text-muted", d === localDateStr() && "ring-1 ring-brand")}>
+                className={cx("min-h-20 rounded border p-1.5 hover:border-brand", inMonth ? "border-line bg-surface" : "border-transparent bg-canvas text-muted", d === localDateStr() && "ring-1 ring-brand")}>
                 <div className="flex justify-between"><span className="font-medium">{Number(d.slice(8))}</span>{h && <Badge tone="warn">{h.name}</Badge>}</div>
                 {inMonth && list.length > 0 && <div className="mt-1 space-y-0.5">
                   <div className="tabular text-sm font-semibold text-navy">{live} <span className="text-[11px] font-normal text-muted">booked</span></div>
@@ -184,14 +184,14 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
           <LinkButton href={q({ date: next })}>Next ›</LinkButton>
         </>} />
       <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
-        <div className="inline-flex overflow-hidden rounded-md border border-line bg-white" role="group" aria-label="View">
+        <div className="inline-flex overflow-hidden rounded-md border border-line bg-surface" role="group" aria-label="View">
           {["day", "week", "month"].map((v) => <Link key={v} href={q({ view: v })} aria-current={view === v ? "page" : undefined}
             className={cx("px-3 py-1.5", view === v ? "bg-brand text-white" : "text-ink hover:bg-brand-soft")}>{label(v)}</Link>)}
         </div>
         {view !== "month" && (
-          <div className="inline-flex overflow-hidden rounded-md border border-line bg-white" role="group" aria-label="Group by">
+          <div className="inline-flex overflow-hidden rounded-md border border-line bg-surface" role="group" aria-label="Group by">
             {(view === "day" ? ["room", "modality", "doctor", "technician"] : ["room", "modality"]).map((v) => <Link key={v} href={q({ by: v })} aria-current={by === v ? "page" : undefined}
-              className={cx("px-3 py-1.5", by === v ? "bg-navy text-white" : "text-ink hover:bg-brand-soft")}>By {v}</Link>)}
+              className={cx("px-3 py-1.5", by === v ? "bg-sidebar text-white" : "text-ink hover:bg-brand-soft")}>By {v}</Link>)}
           </div>
         )}
       </div>

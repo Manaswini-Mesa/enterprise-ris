@@ -1,0 +1,17 @@
+﻿node.exe : <claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+At C:\Users\Manaswini.C\AppData\Roaming\npm\vercel.ps1:24 char:5
++     & "node$exe"  "$basedir/node_modules/vercel/dist/vc.js" $args
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (<claude-code-hi...ns-official" />:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Vercel CLI 59.26.0 (Node.js 24.21.0)
+Deploying enterprise-ris
+Uploading [--------------------] (0.0B/271.2KB)
+Uploading [=====---------------] (81.0KB/271.2KB)
+Uploading [==========----------] (145.0KB/271.2KB)
+Uploading [===============-----] (209.0KB/271.2KB)
+Uploading [====================] (271.2KB/271.2KB)
+  Inspect         https://vercel.com/manaswini11/enterprise-ris/CTfMXQCGKqQPvH8W6KDu6pTvEkBR
+  Production      https://enterprise-brzdmli2b-manaswini11.vercel.app
+Building…

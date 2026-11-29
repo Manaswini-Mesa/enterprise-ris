@@ -29,7 +29,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         crumbs={[{ href: "/ma", label: "Medical administration" }, { label: "Orders" }]} />
       {canCreate && (
         <details open={sp.new === "1"} className="mb-4">
-          <summary className="cursor-pointer rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-semibold text-navy">Create order</summary>
+          <summary className="cursor-pointer rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-navy">Create order</summary>
           <Card className="mt-2">
             <ActionForm action={createOrderAction} submitLabel="Create order" onSuccessHref={(id) => `/ma/orders/${id}`}>
               <div className="grid gap-3 lg:grid-cols-3">

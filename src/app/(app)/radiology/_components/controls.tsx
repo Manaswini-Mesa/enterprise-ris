@@ -20,7 +20,7 @@ export function AssignControl({ action, options, currentId, compact }: {
     );
   }
   return (
-    <div className={cx(compact && "min-w-72 rounded-md border border-line bg-white p-2 shadow-sm")}>
+    <div className={cx(compact && "min-w-72 rounded-md border border-line bg-surface p-2 shadow-sm")}>
       <ActionForm action={action} submitLabel={currentId ? "Reassign" : "Assign"} canOverride
         secondary={compact ? <button type="button" className={btnCls.ghost} onClick={() => setOpen(false)}>Cancel</button> : undefined}>
         <label className="block text-xs font-medium">Radiologist

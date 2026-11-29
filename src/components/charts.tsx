@@ -6,9 +6,9 @@ import type { ReactNode } from "react";
  * and a table view for every chart (identity/value never depend on colour).
  */
 
-const BAR = "#3478A6";
-const GRID = "#E2E8F0";
-const INK = "#64748B";
+const BAR = "#5B9BD5";
+const GRID = "#24324A";
+const INK = "#94A3B8";
 
 export type Datum = { label: string; value: number; display?: string; hint?: string };
 
@@ -18,7 +18,7 @@ export function ChartCard({ title, subtitle, children, data, unit, empty }: {
   title: string; subtitle?: string; children: ReactNode; data: Datum[]; unit?: string; empty?: string;
 }) {
   return (
-    <section className="rounded-lg border border-line bg-white">
+    <section className="rounded-lg border border-line bg-surface">
       <header className="border-b border-line px-4 py-2.5">
         <h2 className="text-sm font-semibold text-navy">{title}</h2>
         {subtitle && <p className="text-xs text-muted">{subtitle}</p>}

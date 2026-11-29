@@ -22,11 +22,11 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
       {canWrite && (
         <div className="mb-4 grid gap-4 xl:grid-cols-3">
           <details className="xl:col-span-2" open={sp.register === "1"}>
-            <summary className="cursor-pointer rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-semibold text-navy">Register patient</summary>
+            <summary className="cursor-pointer rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-navy">Register patient</summary>
             <Card className="mt-2"><RegisterPatientForm action={registerPatientAction} /></Card>
           </details>
           <details>
-            <summary className="cursor-pointer rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-semibold text-navy">Emergency: unknown patient</summary>
+            <summary className="cursor-pointer rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-navy">Emergency: unknown patient</summary>
             <Card className="mt-2">
               <ActionForm action={emergencyPatientAction} submitLabel="Issue temporary identity" resetOnSuccess
                 onSuccessHref={(d) => `/ma/patients/${(d as { id: string }).id}`}>

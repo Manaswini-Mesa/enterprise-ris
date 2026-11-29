@@ -65,11 +65,11 @@ export function Sidebar({ items, unread }: { items: NavItem[]; unread: number })
 
   return (
     <>
-      <button type="button" aria-label="Open navigation" onClick={() => setMobileOpen(true)} className="no-print fixed left-3 top-3 z-40 rounded-md bg-navy p-2 text-white lg:hidden">
+      <button type="button" aria-label="Open navigation" onClick={() => setMobileOpen(true)} className="no-print fixed left-3 top-3 z-40 rounded-md bg-sidebar p-2 text-white lg:hidden">
         <Menu className="h-4 w-4" />
       </button>
       {mobileOpen && <div className="fixed inset-0 z-40 bg-black/30 lg:hidden" onClick={() => setMobileOpen(false)} aria-hidden />}
-      <aside className={cx("no-print fixed inset-y-0 left-0 z-50 bg-navy transition-all lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
+      <aside className={cx("no-print fixed inset-y-0 left-0 z-50 bg-sidebar transition-all lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
         collapsed ? "w-16" : "w-60", mobileOpen ? "translate-x-0" : "-translate-x-full")}>
         <button type="button" aria-label="Close navigation" onClick={() => setMobileOpen(false)} className="absolute right-2 top-4 text-white/70 lg:hidden"><X className="h-4 w-4" /></button>
         {content}
@@ -85,7 +85,7 @@ export function Topbar({ user, roles, activeRole, roleLabels, switchRole, logout
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
       {demoNote && <div className="bg-warn-soft px-4 py-1 text-center text-xs text-warn">{demoNote}</div>}
       <div className="flex h-14 items-center gap-3 pl-14 pr-4 lg:pl-6">
         <form action="/search" className="relative max-w-md flex-1" role="search">

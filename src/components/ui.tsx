@@ -74,7 +74,7 @@ export function Card({ title, actions, children, className, bodyClass, id }: {
   title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; bodyClass?: string; id?: string;
 }) {
   return (
-    <section id={id} className={cx("rounded-lg border border-line bg-white", className)}>
+    <section id={id} className={cx("rounded-lg border border-line bg-surface", className)}>
       {(title || actions) && (
         <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
           <h2 className="text-sm font-semibold text-navy">{title}</h2>
@@ -88,7 +88,7 @@ export function Card({ title, actions, children, className, bodyClass, id }: {
 
 export function Kpi({ label: l, value, hint, tone, href }: { label: string; value: ReactNode; hint?: ReactNode; tone?: Tone; href?: string }) {
   const body = (
-    <div className={cx("h-full rounded-lg border border-line bg-white px-4 py-3", href && "transition hover:border-brand/50 hover:shadow-sm")}>
+    <div className={cx("h-full rounded-lg border border-line bg-surface px-4 py-3", href && "transition hover:border-brand/50 hover:shadow-sm")}>
       <div className="text-xs font-medium text-muted">{l}</div>
       <div className={cx("tabular mt-1 text-2xl font-semibold",
         tone === "crit" ? "text-crit" : tone === "warn" ? "text-warn" : tone === "ok" ? "text-ok" : "text-navy")}>{value}</div>
@@ -165,11 +165,11 @@ export function Tabs({ tabs }: { tabs: { href: string; label: string; active?: b
 
 /* ---------- form styling (use with plain inputs in server or client components) */
 export const inputCls =
-  "w-full rounded-md border border-line bg-white px-2.5 py-1.5 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:bg-canvas";
+  "w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:bg-canvas";
 export const btnCls = {
-  primary: "inline-flex items-center justify-center gap-1.5 rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-navy disabled:opacity-50",
-  secondary: "inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink hover:border-brand/50 hover:text-navy disabled:opacity-50",
-  danger: "inline-flex items-center justify-center gap-1.5 rounded-md border border-crit/30 bg-white px-3 py-1.5 text-sm font-medium text-crit hover:bg-crit-soft disabled:opacity-50",
+  primary: "inline-flex items-center justify-center gap-1.5 rounded-md bg-brand px-3 py-1.5 text-sm font-semibold text-sidebar hover:bg-navy disabled:opacity-50",
+  secondary: "inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink hover:border-brand/50 hover:text-navy disabled:opacity-50",
+  danger: "inline-flex items-center justify-center gap-1.5 rounded-md border border-crit/30 bg-surface px-3 py-1.5 text-sm font-medium text-crit hover:bg-crit-soft disabled:opacity-50",
   ghost: "inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-sm text-brand hover:bg-brand-soft disabled:opacity-50",
 };
 export function Field({ label: l, children, hint, required, className }: { label: string; children: ReactNode; hint?: ReactNode; required?: boolean; className?: string }) {

@@ -22,7 +22,7 @@ function fmtKpi(k: KpiValue) {
 function KpiCard({ k }: { k: KpiValue }) {
   const tip = k.denominator != null ? `${k.numerator ?? 0} / ${k.denominator}` : k.numerator != null ? String(k.numerator) : "";
   return (
-    <div className="rounded-lg border border-line bg-white px-4 py-3" title={tip ? `Numerator / denominator: ${tip}` : undefined}>
+    <div className="rounded-lg border border-line bg-surface px-4 py-3" title={tip ? `Numerator / denominator: ${tip}` : undefined}>
       <div className="text-xs font-medium text-muted">{k.label}</div>
       <div className="tabular mt-1 text-2xl font-semibold text-navy">{fmtKpi(k)}</div>
       {tip && k.value != null && <div className="text-xs text-muted">{k.unit === "%" || k.unit === "/h" ? tip : k.denominator != null ? `of ${k.denominator}` : ""}</div>}

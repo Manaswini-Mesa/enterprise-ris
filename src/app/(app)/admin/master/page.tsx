@@ -147,7 +147,7 @@ async function Templates({ hospitalId }: { hospitalId: string }) {
   return (
     <div className="space-y-2">
       {rows.map((t) => (
-        <details key={t.id} className="rounded-lg border border-line bg-white">
+        <details key={t.id} className="rounded-lg border border-line bg-surface">
           <summary className="cursor-pointer px-4 py-2.5 text-sm"><span className="font-medium text-navy">{t.name}</span> <span className="text-muted">· {t.modality_id} · {t.body_part}</span></summary>
           <div className="border-t border-line p-4">
             <ActionForm action={updateTemplateAction.bind(null, t.id)} submitLabel="Save template">

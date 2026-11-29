@@ -88,7 +88,7 @@ export function BookingPanel(props: {
               {slots.map((s) => (
                 <button key={s.startAt + s.roomId} type="button" onClick={() => pick(s)}
                   className={cx("rounded-md border px-3 py-2 text-left text-sm hover:border-brand",
-                    roomId === s.roomId && date === dateOf(s.startAt) && time === timeOf(s.startAt) ? "border-brand bg-brand-soft" : "border-line bg-white")}>
+                    roomId === s.roomId && date === dateOf(s.startAt) && time === timeOf(s.startAt) ? "border-brand bg-brand-soft" : "border-line bg-surface")}>
                   <div className="font-medium text-navy">{timeOf(s.startAt)}–{timeOf(s.endAt)} · {s.roomName}</div>
                   <div className="text-xs text-muted">{s.equipmentName} · {s.radiologistName ?? "—"} · {s.technicianName}</div>
                 </button>

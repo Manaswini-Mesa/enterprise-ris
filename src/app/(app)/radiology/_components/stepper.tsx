@@ -21,7 +21,7 @@ export function LifecycleStepper({ status, needVerify, usedVerify }: { status: s
             {i > 0 && <span aria-hidden className="h-px w-3 bg-line" />}
             <span aria-current={current ? "step" : undefined}
               className={cx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 ring-1 ring-inset",
-                current ? "bg-rad text-white ring-rad" : done ? "bg-rad-soft text-rad ring-rad/25" : skipped ? "bg-canvas text-muted/60 ring-line line-through" : "bg-white text-muted ring-line")}>
+                current ? "bg-rad text-white ring-rad" : done ? "bg-rad-soft text-rad ring-rad/25" : skipped ? "bg-canvas text-muted/60 ring-line line-through" : "bg-surface text-muted ring-line")}>
               {done && <Check className="h-3 w-3" aria-hidden />}{l}
               {skipped && <span className="sr-only"> (not required)</span>}
             </span>
