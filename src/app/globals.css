@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* RIS design tokens — calm, hospital-friendly palette. Colours encode status/module, never decoration. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-navy: #183b56;
+  --color-brand: #3478a6;
+  --color-brand-soft: #eaf2f8;
+  --color-canvas: #f5f7fa;
+  --color-ink: #334155;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+
+  /* modules */
+  --color-ma: #3478a6;
+  --color-ma-soft: #eaf2f8;
+  --color-rad: #23877d;
+  --color-rad-soft: #e8f4f1;
+  --color-peer: #7866a6;
+  --color-peer-soft: #f0edf7;
+  --color-qa: #b98538;
+  --color-qa-soft: #faf3e7;
+
+  /* status */
+  --color-ok: #24845b;
+  --color-ok-soft: #e7f4ed;
+  --color-warn: #b07a1f; /* darkened from #D49A35 for text contrast; #D49A35 used for fills */
+  --color-warn-fill: #d49a35;
+  --color-warn-soft: #fbf3e4;
+  --color-crit: #c74747;
+  --color-crit-soft: #fbeaea;
+  --color-info: #3478a6;
+  --color-info-soft: #eaf2f8;
+  --color-neutral: #64748b;
+  --color-neutral-soft: #f1f5f9;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
 }
