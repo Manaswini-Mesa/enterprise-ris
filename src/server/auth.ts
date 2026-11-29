@@ -1,9 +1,9 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Permission, RoleId } from "@/lib/rbac";
-import { db, type Queryable } from "./db";
+import { db, dbInfo, type Queryable } from "./db";
 import { AppError, assertPerm, audit, type Actor } from "./core";
 import { verifyPassword } from "./password";
 export { hashPassword, verifyPassword } from "./password";
@@ -40,23 +40,63 @@ export async function login(email: string, password: string) {
   }
   const actor = await loadActor(db, u.id);
   if (!actor) throw new AppError("AUTH", "This account has no role assigned. Contact your administrator.", 403);
-  const token = randomBytes(32).toString("base64url");
-  const ua = (await headers()).get("user-agent")?.slice(0, 200) ?? null;
-  await db.query(
-    `INSERT INTO sessions (id, user_id, active_role, expires_at, user_agent) VALUES ($1,$2,$3, now() + ($4 || ' hours')::interval, $5)`,
-    [sha(token), u.id, actor.role, String(SESSION_HOURS), ua]);
+  let token: string;
+  if (await usePersistentSessions()) {
+    token = randomBytes(32).toString("base64url");
+    const ua = (await headers()).get("user-agent")?.slice(0, 200) ?? null;
+    await db.query(
+      `INSERT INTO sessions (id, user_id, active_role, expires_at, user_agent) VALUES ($1,$2,$3, now() + ($4 || ' hours')::interval, $5)`,
+      [sha(token), u.id, actor.role, String(SESSION_HOURS), ua]);
+  } else {
+    token = signSession(actor.email, actor.role);
+  }
   await db.query("UPDATE users SET last_login_at=now() WHERE id=$1", [u.id]);
   await audit(db, actor, "auth.login", "user", u.id, `${u.full_name} signed in`);
+  await setSessionCookie(token);
+  return actor;
+}
+
+async function setSessionCookie(token: string) {
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: SESSION_HOURS * 3600,
   });
-  return actor;
+}
+
+/**
+ * Sessions are stored server-side (revocable) when the database is persistent and shared.
+ * With the ephemeral per-instance demo database (no DATABASE_URL on serverless), each server
+ * instance has its own copy of the data, so a DB session created on one instance is unknown to
+ * the next. In that mode sessions are stateless HMAC-signed cookies keyed by email, verifiable
+ * by any instance. Set SESSION_SECRET in production.
+ */
+async function usePersistentSessions() {
+  return (await dbInfo()).persistent;
+}
+const SECRET = process.env.SESSION_SECRET
+  ?? createHash("sha256").update(`ris-demo-session:${process.env.VERCEL_PROJECT_ID ?? process.env.VERCEL_URL ?? "local"}`).digest("hex");
+const hmac = (s: string) => createHmac("sha256", SECRET).update(s).digest("base64url");
+
+function signSession(email: string, role: string) {
+  const body = Buffer.from(JSON.stringify({ e: email, r: role, x: Date.now() + SESSION_HOURS * 3600_000 })).toString("base64url");
+  return `s.${body}.${hmac(body)}`;
+}
+function readSignedSession(token: string): { e: string; r: string } | null {
+  const [, body, mac] = token.split(".");
+  if (!body || !mac) return null;
+  const expected = hmac(body);
+  if (mac.length !== expected.length || !timingSafeEqual(Buffer.from(mac), Buffer.from(expected))) return null;
+  try {
+    const p = JSON.parse(Buffer.from(body, "base64url").toString()) as { e: string; r: string; x: number };
+    return p.x > Date.now() ? p : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function logout() {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
-  if (token) await db.query("DELETE FROM sessions WHERE id=$1", [sha(token)]);
+  if (token && !token.startsWith("s.")) await db.query("DELETE FROM sessions WHERE id=$1", [sha(token)]);
   jar.delete(SESSION_COOKIE);
 }
 
@@ -64,6 +104,12 @@ export async function logout() {
 export async function getActor(): Promise<Actor | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
+  if (token.startsWith("s.")) {
+    const p = readSignedSession(token);
+    if (!p) return null;
+    const u = await db.one<{ id: string }>("SELECT id FROM users WHERE lower(email)=lower($1) AND is_active", [p.e]);
+    return u ? loadActor(db, u.id, p.r) : null;
+  }
   const s = await db.one<{ user_id: string; active_role: string }>(
     "SELECT user_id, active_role FROM sessions WHERE id=$1 AND expires_at > now()", [sha(token)]);
   if (!s) return null;
@@ -93,6 +139,7 @@ export async function switchRole(role: RoleId) {
   const actor = await getActor();
   if (!token || !actor) throw new AppError("AUTH", "Not signed in.", 401);
   if (!actor.roles.includes(role)) throw new AppError("FORBIDDEN", "You do not hold that role.", 403);
-  await db.query("UPDATE sessions SET active_role=$2 WHERE id=$1", [sha(token), role]);
+  if (token.startsWith("s.")) await setSessionCookie(signSession(actor.email, role));
+  else await db.query("UPDATE sessions SET active_role=$2 WHERE id=$1", [sha(token), role]);
   await audit(db, actor, "auth.switch_role", "user", actor.userId, `Switched active role to ${role}`);
 }
