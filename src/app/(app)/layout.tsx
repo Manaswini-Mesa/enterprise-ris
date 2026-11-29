@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { NAV } from "@/lib/nav";
+import { maybeTick } from "@/server/jobs/runner";
 import { ROLES } from "@/lib/rbac";
 import { Sidebar, Topbar } from "@/components/shell";
 import { requireActor } from "@/server/auth";
@@ -10,6 +12,8 @@ export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const actor = await requireActor();
+  // Keep background jobs moving on serverless hosts: run due jobs after the response is sent (throttled).
+  after(() => maybeTick());
   const has = (perms: readonly string[]) => perms.length === 0 || perms.some((p) => actor.permissions.has(p));
   const items = NAV.filter((n) => has(n.any)).map((n) => ({ ...n, children: n.children?.filter((c) => has(c.any)) }));
   const [unread, info] = await Promise.all([unreadCount(db, actor), dbInfo()]);
