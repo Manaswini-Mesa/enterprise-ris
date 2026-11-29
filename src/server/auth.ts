@@ -2,7 +2,7 @@ import "server-only";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import type { Permission, RoleId } from "@/lib/rbac";
+import { PERMISSIONS, type Permission, type RoleId } from "@/lib/rbac";
 import { db, dbInfo, type Queryable } from "./db";
 import { AppError, assertPerm, audit, type Actor } from "./core";
 import { verifyPassword } from "./password";
@@ -100,8 +100,30 @@ export async function logout() {
   jar.delete(SESSION_COOKIE);
 }
 
-/** Current actor from the session cookie, or null. */
+/**
+ * Open demo access (DEMO_OPEN_ACCESS, on by default): visitors without a session are signed in
+ * automatically as the demo department head with every permission, so the whole application can be
+ * explored without a login. Set DEMO_OPEN_ACCESS=false for any real deployment.
+ */
+export const openDemoAccess = () => process.env.DEMO_OPEN_ACCESS !== "false";
+const DEMO_EMAIL = process.env.DEMO_OPEN_ACCESS_EMAIL ?? "head@demo.ris";
+
+async function demoActor(): Promise<Actor | null> {
+  const u = await db.one<{ id: string }>("SELECT id FROM users WHERE lower(email)=lower($1) AND is_active", [DEMO_EMAIL]);
+  if (!u) return null;
+  const a = await loadActor(db, u.id);
+  if (!a) return null;
+  return { ...a, roles: [a.role], permissions: new Set(Object.keys(PERMISSIONS)) };
+}
+
+/** Current actor from the session cookie, or null (or the open-access demo actor). */
 export async function getActor(): Promise<Actor | null> {
+  const fromSession = await sessionActor();
+  if (fromSession) return fromSession;
+  return openDemoAccess() ? demoActor() : null;
+}
+
+async function sessionActor(): Promise<Actor | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   if (token.startsWith("s.")) {

@@ -3,7 +3,7 @@ import { NAV } from "@/lib/nav";
 import { maybeTick } from "@/server/jobs/runner";
 import { ROLES } from "@/lib/rbac";
 import { Sidebar, Topbar } from "@/components/shell";
-import { requireActor } from "@/server/auth";
+import { openDemoAccess, requireActor } from "@/server/auth";
 import { db, dbInfo } from "@/server/db";
 import { unreadCount } from "@/server/notifications";
 import { logoutAction, switchRoleAction } from "../actions";
@@ -17,7 +17,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const has = (perms: readonly string[]) => perms.length === 0 || perms.some((p) => actor.permissions.has(p));
   const items = NAV.filter((n) => has(n.any)).map((n) => ({ ...n, children: n.children?.filter((c) => has(c.any)) }));
   const [unread, info] = await Promise.all([unreadCount(db, actor), dbInfo()]);
-  const demoNote = info.persistent
+  const demoNote = openDemoAccess()
+    ? `Open demo: no login needed. You are ${actor.name} with access to every module. Synthetic data only; not for clinical use.`
+    : info.persistent
     ? "Demonstration system with synthetic data. Not a validated diagnostic workstation or medical device."
     : "Ephemeral demo database: synthetic data is re-created when the server restarts. Not for clinical use.";
   return (

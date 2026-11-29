@@ -17,6 +17,6 @@ export default defineConfig({
     testTimeout: 60_000,
     hookTimeout: 120_000,
     fileParallelism: false,
-    env: { NODE_ENV: "test", PGLITE_DIR: "memory://", SEED_ON_EMPTY: "true" },
+    env: { NODE_ENV: "test", PGLITE_DIR: "memory://", SEED_ON_EMPTY: "true", DEMO_OPEN_ACCESS: "false" },
   },
 });
