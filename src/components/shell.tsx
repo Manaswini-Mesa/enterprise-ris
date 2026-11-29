@@ -78,8 +78,10 @@ export function Sidebar({ items, unread }: { items: NavItem[]; unread: number })
   );
 }
 
-export function Topbar({ user, roles, activeRole, roleLabels, switchRole, logout, unread, demoNote }: {
+export function Topbar({ user, roles, activeRole, roleLabels, switchRole, logout, unread, demoNote, viewAs }: {
   user: string; roles: string[]; activeRole: string; roleLabels: Record<string, string>; unread: number; demoNote?: string | null;
+  /** Open demo: show a prominent "View as <role>" switch instead of login-based roles. */
+  viewAs?: boolean;
   switchRole: (role: string) => Promise<unknown>; logout: () => Promise<void>;
 }) {
   const router = useRouter();
@@ -97,9 +99,19 @@ export function Topbar({ user, roles, activeRole, roleLabels, switchRole, logout
             <Bell className="h-5 w-5" />
             {unread > 0 && <span className="absolute -right-0.5 -top-0.5 rounded-full bg-crit px-1 text-[10px] font-semibold text-white">{unread > 99 ? "99+" : unread}</span>}
           </Link>
+          {viewAs ? (
+            <label className="flex items-center gap-2 text-xs text-muted">
+              <span className="hidden sm:inline">View as</span>
+              <select aria-label="View the application as role" disabled={pending} value={activeRole}
+                className="rounded-md border border-brand/50 bg-brand-soft px-2 py-1.5 text-sm font-medium text-navy focus:outline-none focus:ring-2 focus:ring-brand/30"
+                onChange={(e) => start(async () => { await switchRole(e.target.value); router.push("/"); router.refresh(); })}>
+                {roles.map((r) => <option key={r} value={r}>{roleLabels[r]}</option>)}
+              </select>
+            </label>
+          ) : null}
           <div className="hidden text-right sm:block">
             <div className="text-sm font-medium text-navy">{user}</div>
-            {roles.length > 1 ? (
+            {!viewAs && roles.length > 1 ? (
               <select aria-label="Active role" disabled={pending} value={activeRole} className="rounded border-0 bg-transparent p-0 text-xs text-muted"
                 onChange={(e) => start(async () => { await switchRole(e.target.value); router.push("/"); router.refresh(); })}>
                 {roles.map((r) => <option key={r} value={r}>{roleLabels[r]}</option>)}

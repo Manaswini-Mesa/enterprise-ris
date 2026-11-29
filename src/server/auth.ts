@@ -107,13 +107,29 @@ export async function logout() {
  */
 export const openDemoAccess = () => process.env.DEMO_OPEN_ACCESS !== "false";
 const DEMO_EMAIL = process.env.DEMO_OPEN_ACCESS_EMAIL ?? "head@demo.ris";
+export const DEMO_ROLE_COOKIE = "ris_view_as";
+/** Synthetic account used for each role in the open demo's "View as" switch. */
+export const DEMO_ROLE_USERS: Record<RoleId, string> = {
+  ADMIN: "admin@demo.ris", MA: "ma@demo.ris", DEPT_HEAD: "head@demo.ris", RADIOLOGIST: "radiologist@demo.ris",
+  SENIOR_RADIOLOGIST: "senior@demo.ris", REPORTING_COORDINATOR: "coordinator@demo.ris", PEER_REVIEWER: "reviewer@demo.ris",
+  QA_MANAGER: "qa@demo.ris", QA_AUDITOR: "auditor@demo.ris", TECHNICIAN: "tech@demo.ris", FRONT_DESK: "frontdesk@demo.ris",
+  MANAGEMENT: "management@demo.ris",
+};
+/** "ALL" (default) = demo department head with every permission; otherwise the role's real permission set. */
+export async function demoViewRole(): Promise<RoleId | "ALL"> {
+  const v = (await cookies()).get(DEMO_ROLE_COOKIE)?.value;
+  return v && v in DEMO_ROLE_USERS ? (v as RoleId) : "ALL";
+}
 
 async function demoActor(): Promise<Actor | null> {
-  const u = await db.one<{ id: string }>("SELECT id FROM users WHERE lower(email)=lower($1) AND is_active", [DEMO_EMAIL]);
+  const view = await demoViewRole();
+  const email = view === "ALL" ? DEMO_EMAIL : DEMO_ROLE_USERS[view];
+  const u = await db.one<{ id: string }>("SELECT id FROM users WHERE lower(email)=lower($1) AND is_active", [email]);
   if (!u) return null;
-  const a = await loadActor(db, u.id);
+  const a = await loadActor(db, u.id, view === "ALL" ? undefined : view);
   if (!a) return null;
-  return { ...a, roles: [a.role], permissions: new Set(Object.keys(PERMISSIONS)) };
+  if (view === "ALL") return { ...a, roles: [a.role], permissions: new Set(Object.keys(PERMISSIONS)) };
+  return { ...a, role: view, roles: [view] };
 }
 
 /** Current actor from the session cookie, or null (or the open-access demo actor). */
@@ -156,8 +172,16 @@ export async function actorFor(...perms: Permission[]): Promise<Actor> {
   return actor;
 }
 
-export async function switchRole(role: RoleId) {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+export async function switchRole(role: RoleId | "ALL") {
+  const jar = await cookies();
+  if (openDemoAccess() && !(await sessionActor())) {
+    if (role !== "ALL" && !(role in DEMO_ROLE_USERS)) throw new AppError("FORBIDDEN", "Unknown role.", 403);
+    if (role === "ALL") jar.delete(DEMO_ROLE_COOKIE);
+    else jar.set(DEMO_ROLE_COOKIE, role, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 7 * 86400 });
+    return;
+  }
+  if (role === "ALL") throw new AppError("FORBIDDEN", "Not available.", 403);
+  const token = jar.get(SESSION_COOKIE)?.value;
   const actor = await getActor();
   if (!token || !actor) throw new AppError("AUTH", "Not signed in.", 401);
   if (!actor.roles.includes(role)) throw new AppError("FORBIDDEN", "You do not hold that role.", 403);

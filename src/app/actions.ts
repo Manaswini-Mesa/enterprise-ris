@@ -22,7 +22,7 @@ export async function logoutAction() {
   await logout();
 }
 export async function switchRoleAction(role: string) {
-  return runAction(() => switchRole(role as RoleId), { revalidate: ["layout"] });
+  return runAction(() => switchRole(role as RoleId | "ALL"), { revalidate: ["layout"] });
 }
 export async function markNotificationsRead(ids: string[] | "all") {
   return runAction(async () => {
