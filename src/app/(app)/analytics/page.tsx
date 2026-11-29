@@ -1,6 +1,6 @@
 import { FilterBar } from "@/components/client";
 import { ChartCard, Columns, Donut, HBars } from "@/components/charts";
-import { Kpi, KpiGrid, PageHeader, btnCls } from "@/components/ui";
+import { Kpi, KpiGrid, PageHeader, Tabs, btnCls } from "@/components/ui";
 import { label } from "@/lib/workflow-states";
 import { dataset, parseFilters, type Dataset } from "@/server/analytics";
 import { requireActor } from "@/server/auth";
@@ -15,6 +15,7 @@ const sum = (d: Dataset, k: string) => d.rows.reduce((n, r) => n + num(r[k]), 0)
 export default async function Analytics({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const actor = await requireActor("analytics.read");
   const sp = await searchParams;
+  const tab = ["operations", "reporting", "quality"].includes(sp.tab ?? "") ? (sp.tab as string) : "operations";
   const f = parseFilters(sp);
   const [branches, modalities] = await Promise.all([
     db.query<{ id: string; name: string }>("SELECT id, name FROM branches WHERE hospital_id=$1 ORDER BY name", [actor.hospitalId]),
@@ -57,13 +58,11 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
         <Kpi label="Open CAPA" value={ds.capa.rows.filter((r) => r.status !== "CLOSED").reduce((n, r) => n + num(r.capa), 0)} hint={`${sum(ds.capa, "overdue")} overdue`} tone={sum(ds.capa, "overdue") ? "crit" : undefined} />
       </KpiGrid>
 
+      <Tabs tabs={[["operations", "Operations"], ["reporting", "Reporting"], ["quality", "Quality"]].map(([k, l]) => ({ href: `?${new URLSearchParams({ ...Object.fromEntries(Object.entries(sp).filter(([, v]) => v)), tab: k } as Record<string, string>).toString()}`, label: l, active: tab === k }))} />
       <div className="grid gap-4 lg:grid-cols-2">
+        {tab === "operations" && (<>
         <ChartCard title="Appointment volume" subtitle="Appointments per day" data={ds.volume.rows.map((r) => ({ label: String(r.day).slice(5), value: num(r.total), hint: `${r.completed} completed · ${r.cancelled} cancelled · ${r.no_show} no-show` }))}>
           <Columns data={ds.volume.rows.map((r) => ({ label: String(r.day).slice(5), value: num(r.total), hint: `${r.completed} completed, ${r.cancelled} cancelled, ${r.no_show} no-show` }))} />
-        </ChartCard>
-        <ChartCard title="Reporting turnaround" subtitle="Average minutes from scan completion to publication, by day" unit=" min"
-          data={ds.tat.rows.map((r) => ({ label: String(r.day).slice(5), value: num(r.avg_scan_to_publish_min), hint: `${r.reports} reports, p90 ${r.p90_min} min` }))}>
-          <Columns unit=" min" data={ds.tat.rows.map((r) => ({ label: String(r.day).slice(5), value: num(r.avg_scan_to_publish_min), hint: `${r.reports} reports · p90 ${r.p90_min} min` }))} />
         </ChartCard>
         <ChartCard title="Modality utilisation" subtitle="Completed scan minutes" unit=" min" data={ds.modality.rows.map((r) => ({ label: String(r.modality), value: num(r.scan_minutes), hint: `${r.completed}/${r.appointments} completed` }))}>
           <HBars unit=" min" data={ds.modality.rows.map((r) => ({ label: String(r.modality), value: num(r.scan_minutes), hint: `${r.completed}/${r.appointments} completed` }))} />
@@ -71,16 +70,24 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
         <ChartCard title="Room utilisation" subtitle="Booked ÷ operating minutes" unit="%" data={ds.rooms.rows.map((r) => ({ label: String(r.room), value: num(r.utilisation_pct), display: `${r.utilisation_pct ?? "—"}%`, hint: `${r.downtime_hours} h downtime` }))}>
           <HBars max={100} unit="%" data={ds.rooms.rows.map((r) => ({ label: String(r.room), value: num(r.utilisation_pct), display: `${r.utilisation_pct ?? "—"}%`, hint: `${r.downtime_hours} h downtime` }))} />
         </ChartCard>
-        <ChartCard title="Doctor workload" subtitle={ds.doctors.subtitle} data={ds.doctors.rows.map((r) => ({ label: String(r.radiologist), value: num(r.reports_signed), hint: `avg ${r.avg_tat_min ?? "—"} min · ${r.open_tasks} open` }))}>
-          <HBars data={ds.doctors.rows.map((r) => ({ label: String(r.radiologist), value: num(r.reports_signed), hint: `avg ${r.avg_tat_min ?? "—"} min · ${r.open_tasks} open` }))} />
-        </ChartCard>
         <ChartCard title="Technician workload" subtitle="Completed scans" data={ds.technicians.rows.map((r) => ({ label: String(r.technician), value: num(r.scans), hint: `${r.scan_minutes} min` }))}>
           <HBars data={ds.technicians.rows.map((r) => ({ label: String(r.technician), value: num(r.scans), hint: `${r.scan_minutes} min` }))} />
+        </ChartCard>
+        </>)}
+        {tab === "reporting" && (<>
+        <ChartCard title="Reporting turnaround" subtitle="Average minutes from scan completion to publication, by day" unit=" min"
+          data={ds.tat.rows.map((r) => ({ label: String(r.day).slice(5), value: num(r.avg_scan_to_publish_min), hint: `${r.reports} reports, p90 ${r.p90_min} min` }))}>
+          <Columns unit=" min" data={ds.tat.rows.map((r) => ({ label: String(r.day).slice(5), value: num(r.avg_scan_to_publish_min), hint: `${r.reports} reports · p90 ${r.p90_min} min` }))} />
+        </ChartCard>
+        <ChartCard title="Doctor workload" subtitle={ds.doctors.subtitle} data={ds.doctors.rows.map((r) => ({ label: String(r.radiologist), value: num(r.reports_signed), hint: `avg ${r.avg_tat_min ?? "—"} min · ${r.open_tasks} open` }))}>
+          <HBars data={ds.doctors.rows.map((r) => ({ label: String(r.radiologist), value: num(r.reports_signed), hint: `avg ${r.avg_tat_min ?? "—"} min · ${r.open_tasks} open` }))} />
         </ChartCard>
         <ChartCard title="SLA compliance" subtitle="Share of reports signed within SLA, by modality and priority" unit="%"
           data={ds.sla.rows.map((r) => ({ label: `${r.modality} · ${label(String(r.priority))}`, value: num(r.compliance_pct), display: `${r.compliance_pct ?? "—"}%`, hint: `${r.within_sla}/${r.reports}` }))}>
           <HBars max={100} unit="%" data={ds.sla.rows.map((r) => ({ label: `${r.modality} · ${label(String(r.priority))}`, value: num(r.compliance_pct), display: `${r.compliance_pct ?? "—"}%`, hint: `${r.within_sla}/${r.reports}` }))} />
         </ChartCard>
+        </>)}
+        {tab === "quality" && (<>
         <ChartCard title="Peer-review outcomes" subtitle="Cases by classification" data={ds.peer.rows.map((r) => ({ label: label(String(r.outcome)), value: num(r.cases) }))}>
           <Donut data={ds.peer.rows.map((r) => ({ label: label(String(r.outcome)), value: num(r.cases) }))}
             colors={ds.peer.rows.map((r) => ({ none: "#16A34A", minor: "#2563EB", moderate: "#EAB308", major: "#F97316", critical: "#DC2626" } as Record<string, string>)[String(r.outcome)] ?? "#9CA3AF")} />
@@ -99,6 +106,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
         <ChartCard title="Incident trends" subtitle="Incidents by category" data={ds.incidents.rows.map((r) => ({ label: label(String(r.category)), value: num(r.incidents), hint: `${r.high_or_critical} high/critical · ${r.open} open` }))}>
           <HBars data={ds.incidents.rows.map((r) => ({ label: label(String(r.category)), value: num(r.incidents), hint: `${r.high_or_critical} high/critical · ${r.open} open` }))} />
         </ChartCard>
+        </>)}
       </div>
     </>
   );

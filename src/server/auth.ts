@@ -117,8 +117,8 @@ export const DEMO_ROLE_USERS: Record<RoleId, string> = {
 };
 /** "ALL" (default) = demo department head with every permission; otherwise the role's real permission set. */
 export async function demoViewRole(): Promise<RoleId | "ALL"> {
-  const v = (await cookies()).get(DEMO_ROLE_COOKIE)?.value;
-  return v && v in DEMO_ROLE_USERS ? (v as RoleId) : "ALL";
+  // Open demo always runs with all access (role switching removed from the UI).
+  return "ALL";
 }
 
 async function demoActor(): Promise<Actor | null> {

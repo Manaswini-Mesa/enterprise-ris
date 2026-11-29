@@ -6,7 +6,7 @@ const body = Public_Sans({ subsets: ["latin"], variable: "--font-public-sans", d
 const heading = Poppins({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-poppins", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Northgate RIS", template: "%s · Northgate RIS" },
+  title: { default: "MRis", template: "%s · MRis" },
   description: "Radiology Information System — scheduling, reporting, peer review and quality assurance (demonstration).",
   robots: { index: false, follow: false },
 };

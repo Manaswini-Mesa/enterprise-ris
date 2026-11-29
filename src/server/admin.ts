@@ -245,15 +245,11 @@ export async function testIntegration(actor: Actor, id: string) {
     if (!i) throw new AppError("NOT_FOUND", "Integration not found.", 404);
     let msg: string;
     let status = i.status;
-    if (i.kind === "dicomweb" && process.env.DICOMWEB_BASE_URL) {
-      try {
-        const res = await fetch(`${process.env.DICOMWEB_BASE_URL.replace(/\/$/, "")}/studies?limit=1`, { headers: { Accept: "application/dicom+json" }, signal: AbortSignal.timeout(5000) });
-        status = res.ok ? "connected" : "error";
-        msg = res.ok ? `QIDO-RS responded ${res.status}.` : `QIDO-RS responded ${res.status}.`;
-      } catch (e) {
-        status = "error";
-        msg = `Connection failed: ${e instanceof Error ? e.message : "unknown error"}`;
-      }
+    if (i.kind === "dicomweb" || i.kind === "pacs") {
+      const { pingPacs } = await import("./pacs");
+      const p = await pingPacs();
+      status = p.ok ? "connected" : "error";
+      msg = p.message;
     } else if (i.status === "simulated") {
       msg = "Simulated adapter: works with demonstration data only. No external system is contacted.";
     } else {

@@ -11,7 +11,7 @@ export type NavItem = {
 };
 
 export const NAV: NavItem[] = [
-  { key: "home", label: "Dashboard", href: "/", icon: "LayoutDashboard", any: [] },
+  { key: "home", label: "Hospital dashboard", href: "/", icon: "LayoutDashboard", any: [] },
   {
     key: "ma", label: "Medical Administration", href: "/ma", icon: "CalendarClock", module: "ma",
     any: ["schedule.read", "patient.read", "checkin.write"],

@@ -21,8 +21,8 @@ export function Sidebar({ items, unread }: { items: NavItem[]; unread: number })
   const content = (
     <nav aria-label="Main" className="flex h-full flex-col">
       <div className="flex h-14 items-center gap-2 border-b border-white/10 px-4">
-        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-white/10 text-sm font-bold text-white" aria-hidden>R</div>
-        {!collapsed && <div className="leading-tight"><div className="text-sm font-semibold text-white">Northgate RIS</div><div className="text-[11px] text-white/60">Radiology Information System</div></div>}
+        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-brand text-sm font-bold text-white" aria-hidden>M</div>
+        {!collapsed && <div className="leading-tight"><div className="text-sm font-semibold text-white">MRis</div><div className="text-[11px] text-white/50">Radiology Information System</div></div>}
       </div>
       <ul className="flex-1 space-y-0.5 overflow-y-auto p-2">
         {items.map((it) => {

@@ -22,7 +22,7 @@ export default async function LoginPage() {
         <div className="flex items-center gap-2">
           <div className="grid h-9 w-9 place-items-center rounded-md bg-white/10 font-bold">R</div>
           <div>
-            <div className="font-semibold">Northgate RIS</div>
+            <div className="font-semibold">MRis</div>
             <div className="text-xs text-white/60">Radiology Information System</div>
           </div>
         </div>

@@ -21,7 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const view = open ? await demoViewRole() : null;
   const demoNote = open
     ? view === "ALL"
-      ? `Demo · all access · synthetic data`
+      ? `Demo environment · synthetic data`
       : `Demo · ${ROLES[view as keyof typeof ROLES]} view · synthetic data`
     : info.persistent
     ? "Demonstration system with synthetic data. Not a validated diagnostic workstation or medical device."
@@ -31,8 +31,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Sidebar items={items} unread={unread} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar user={actor.name} unread={unread} switchRole={switchRoleAction} logout={logoutAction} demoNote={demoNote}
-          viewAs={open}
-          roles={open ? ["ALL", ...Object.keys(ROLES)] : actor.roles}
+          viewAs={false}
+          roles={open ? ["ALL"] : actor.roles}
           activeRole={open ? (view as string) : actor.role}
           roleLabels={{ ALL: "All access (demo)", ...ROLES }} />
         <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 py-5 lg:px-6">{children}</main>

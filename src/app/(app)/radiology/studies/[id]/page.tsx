@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ImageOff, Printer } from "lucide-react";
 import { SyntheticViewer } from "@/components/synthetic-viewer";
+import { referenceStudy } from "@/server/pacs";
 import { ActionButton, ActionForm } from "@/components/client";
 import {
   Alert, Badge, Card, EmptyState, Field, KeyValues, PageHeader, PriorityBadge, StatusBadge, Table, Td, Th, btnCls, cx, inputCls,
@@ -41,6 +42,7 @@ export default async function StudyWorkspacePage({ params, searchParams }: { par
     throw e;
   }
   const { study: s, task, report: r, imaging } = w;
+  const pacsRef = s.images_status === "available" || imaging.series.length ? await referenceStudy(s.modality_id) : null;
   const me = actor.practitionerId;
   const age = ageFromDob(s.dob);
   const isAuthor = !!r && !!me && r.author_id === me;
@@ -166,6 +168,19 @@ export default async function StudyWorkspacePage({ params, searchParams }: { par
               </div>
             )}
           </Card>
+
+          {pacsRef && (
+            <Card title="PACS viewer" actions={<div className="flex gap-1.5">
+              <a href={pacsRef.ohif} target="_blank" rel="noreferrer" className={btnCls.secondary}>Open OHIF</a>
+              <a href={pacsRef.stone} target="_blank" rel="noreferrer" className={btnCls.secondary}>Open Stone</a>
+            </div>}>
+              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+                <Badge tone="info">DICOMweb connected</Badge>
+                <span className="text-muted">Public reference study ({pacsRef.modality} · {pacsRef.description}). Not this patient.</span>
+              </div>
+              <iframe title="OHIF DICOM viewer" src={pacsRef.ohif} className="h-[520px] w-full rounded-lg border border-line bg-black" loading="lazy" />
+            </Card>
+          )}
 
           <Card title="Reporting task" actions={task ? <StatusBadge status={task.status} /> : undefined}>
             {!task ? <p className="text-sm text-muted">No reporting task yet — it is created automatically when images are available.</p> : (

@@ -847,8 +847,8 @@ export async function seedDemoData(db: Seeder, nowArg?: Date) {
       await ins(c, "sla_definitions", { hospital_id: H, modality_id: mod, priority: pr, report_minutes: min });
     }
     const integ: [string, string, string, string][] = [
-      ["pacs", "PACS (image archive)", "simulated", "Demonstration mode: synthetic study/series metadata, no diagnostic images."],
-      ["dicomweb", "DICOMweb (QIDO-RS / WADO-RS)", "pending_configuration", "Set DICOMWEB_BASE_URL to enable."],
+      ["pacs", "Web PACS (Orthanc, open source)", "connected", "Public Orthanc demo PACS (UCLouvain). Synthetic patients use labelled public reference studies."],
+      ["dicomweb", "DICOMweb + OHIF / Stone viewers", "connected", "QIDO-RS to orthanc.uclouvain.be/demo; OHIF and Stone Web viewers embedded in the reporting window."],
       ["mwl", "DICOM Modality Worklist", "simulated", "Worklist entries are generated from appointments (demo); no SCP listening."],
       ["hl7", "HL7 v2 (ADT / ORM / ORU)", "pending_configuration", "Message builders implemented; no interface engine configured."],
       ["fhir", "FHIR R4 API", "simulated", "Read-only FHIR resources served from /api/fhir (Patient, ServiceRequest, Appointment, ImagingStudy, DiagnosticReport)."],

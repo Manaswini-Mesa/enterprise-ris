@@ -62,7 +62,7 @@ export function PageHeader({ title, subtitle, actions, crumbs }: {
             ))}
           </nav>
         )}
-        <h1 className="text-xl font-semibold text-navy">{title}</h1>
+        <h1 className="text-lg font-semibold text-navy">{title}</h1>
         {subtitle && (typeof subtitle !== "string" || subtitle.length <= 70
           ? <p className="mt-0.5 text-sm text-muted">{subtitle}</p>
           : <p className="mt-0.5 text-sm text-muted"><span title={subtitle} className="cursor-help rounded-full border border-line px-1.5 text-xs">ⓘ About this page</span></p>)}
@@ -76,10 +76,10 @@ export function Card({ title, actions, children, className, bodyClass, id }: {
   title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; bodyClass?: string; id?: string;
 }) {
   return (
-    <section id={id} className={cx("rounded-lg border border-line bg-surface", className)}>
+    <section id={id} className={cx("rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]", className)}>
       {(title || actions) && (
         <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
-          <h2 className="text-sm font-semibold text-navy">{title}</h2>
+          <h2 className="text-[13px] font-semibold text-navy">{title}</h2>
           {actions && <div className="flex items-center gap-2">{actions}</div>}
         </header>
       )}
@@ -90,11 +90,11 @@ export function Card({ title, actions, children, className, bodyClass, id }: {
 
 export function Kpi({ label: l, value, hint, tone, href }: { label: string; value: ReactNode; hint?: ReactNode; tone?: Tone; href?: string }) {
   const body = (
-    <div className={cx("h-full rounded-lg border border-line bg-surface px-4 py-3", href && "transition hover:border-brand/50 hover:shadow-sm")}>
-      <div className="text-xs font-medium text-muted">{l}</div>
-      <div className={cx("tabular mt-1 text-2xl font-semibold",
+    <div className={cx("h-full rounded-xl border border-line bg-surface px-3.5 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)]", href && "transition hover:border-brand/50 hover:shadow-sm")}>
+      <div className="text-[11px] font-medium uppercase tracking-wide text-muted">{l}</div>
+      <div className={cx("tabular mt-1 font-[family-name:var(--font-heading)] text-xl font-semibold",
         tone === "crit" ? "text-crit" : tone === "warn" ? "text-warn" : tone === "ok" ? "text-ok" : "text-navy")}>{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-muted">{hint}</div>}
+      {hint && <div className="mt-0.5 truncate text-[11px] text-muted">{hint}</div>}
     </div>
   );
   return href ? <Link href={href} className="block h-full">{body}</Link> : body;
