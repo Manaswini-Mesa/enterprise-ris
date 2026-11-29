@@ -1,7 +1,8 @@
 import { addDaysStr, addMinutes, fmtDateTime, localDateStr } from "@/lib/time";
 import type { Queryable } from "../db";
 import { audit, getSetting, notify, notifyPractitioner, notifyStaff, type Actor } from "../core";
-import { closeStudyIfDone, ensureReportingTask, onReportPublished, transition } from "../workflow";
+import { closeStudyIfDone, ensureReportingTask, transition } from "../workflow";
+import { retryFailedPublications } from "../radiology/reports";
 import { MODULE_HANDLERS } from "./handlers-modules";
 
 /** A job handler runs inside one transaction per hospital and returns a human-readable summary. */
@@ -261,15 +262,11 @@ const CORE_HANDLERS: Record<string, JobHandler> = {
   },
 
   async "rad.publication_retry"(c, a) {
-    const rows = await c.query<{ id: string; study_id: string; report_no: string }>(
-      `SELECT id, study_id, report_no FROM radiology_reports WHERE hospital_id=$1 AND status='FINALIZED' AND publish_error IS NOT NULL`, [a.hospitalId]);
-    for (const r of rows) {
-      await transition(c, a, "report", r.id, "PUBLISHED", { set: { published_at: new Date(), publish_error: null },
-        summary: `Report ${r.report_no} published on retry (delivered internally; external HIS delivery pending configuration)` });
-      await onReportPublished(c, a, r.id);
-      await closeStudyIfDone(c, a, r.study_id);
-    }
-    return `${rows.length} report(s) published on retry.`;
+    const pending = await c.one<{ n: number }>(
+      "SELECT count(*)::int n FROM radiology_reports WHERE hospital_id=$1 AND status='FINALIZED' AND publish_error IS NOT NULL", [a.hospitalId]);
+    // Uses the reporting module's delivery path (respects HL7 integration status, writes report_deliveries).
+    const published = await retryFailedPublications(c, a);
+    return `${published} of ${pending!.n} failed publication(s) delivered on retry.`;
   },
 
   // ---------------------------------------------------------------- Summaries & closure
