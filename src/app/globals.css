@@ -2,53 +2,57 @@
 
 /* RIS design tokens — calm, hospital-friendly palette. Colours encode status/module, never decoration. */
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
 
-  /* Dark theme (default). `navy` is the heading/emphasis ink; `sidebar` is the app chrome. */
-  --color-sidebar: #0a111d;
-  --color-surface: #121b2b;
-  --color-navy: #e6edf5;
-  --color-brand: #5b9bd5;
-  --color-brand-soft: #172a40;
-  --color-canvas: #0d1522;
-  --color-ink: #cbd5e1;
-  --color-muted: #94a3b8;
-  --color-line: #24324a;
+  /* Light theme: white surfaces, blue accents, black chrome & headings. Red / green / yellow for status only. */
+  --font-heading: var(--font-poppins), var(--font-sans);
+  --color-sidebar: #0b0b0f;
+  --color-surface: #ffffff;
+  --color-navy: #0b1220;
+  --color-brand: #2563eb;
+  --color-brand-soft: #eff4ff;
+  --color-canvas: #f4f6fa;
+  --color-ink: #1f2937;
+  --color-muted: #6b7280;
+  --color-line: #e5e7eb;
 
-  /* modules */
-  --color-ma: #5b9bd5;
-  --color-ma-soft: #172a40;
-  --color-rad: #3fb5a8;
-  --color-rad-soft: #10302d;
-  --color-peer: #a797d6;
-  --color-peer-soft: #25203a;
-  --color-qa: #d9a85b;
-  --color-qa-soft: #2f2617;
+  /* modules: shades of blue */
+  --color-ma: #2563eb;
+  --color-ma-soft: #eff4ff;
+  --color-rad: #1d4ed8;
+  --color-rad-soft: #eaf0ff;
+  --color-peer: #3b82f6;
+  --color-peer-soft: #eff6ff;
+  --color-qa: #1e40af;
+  --color-qa-soft: #eef2ff;
 
-  /* status (lightened for contrast on dark surfaces) */
-  --color-ok: #4cc38a;
-  --color-ok-soft: #12301f;
-  --color-warn: #e3b158;
-  --color-warn-fill: #d49a35;
-  --color-warn-soft: #33270f;
-  --color-crit: #f07a7a;
-  --color-crit-soft: #3a1717;
-  --color-info: #5b9bd5;
-  --color-info-soft: #172a40;
-  --color-neutral: #94a3b8;
-  --color-neutral-soft: #1e293b;
+  /* status */
+  --color-ok: #16a34a;
+  --color-ok-soft: #ecfdf3;
+  --color-warn: #a16207;
+  --color-warn-fill: #eab308;
+  --color-warn-soft: #fef9c3;
+  --color-crit: #dc2626;
+  --color-crit-soft: #fef2f2;
+  --color-info: #2563eb;
+  --color-info-soft: #eff4ff;
+  --color-neutral: #6b7280;
+  --color-neutral-soft: #f3f4f6;
 }
 
 :root {
-  color-scheme: dark; /* native inputs, date pickers and scrollbars render dark */
+  color-scheme: light;
 }
 html,
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
 }
-::selection {
-  background: #2b4a6b;
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.01em;
+}::selection {
+  background: #bfd3ff;
 }
 body {
   font-family: var(--font-sans);

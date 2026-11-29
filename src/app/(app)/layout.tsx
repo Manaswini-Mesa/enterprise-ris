@@ -21,8 +21,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const view = open ? await demoViewRole() : null;
   const demoNote = open
     ? view === "ALL"
-      ? `Open demo: no login needed. Viewing with all access as ${actor.name}. Use “View as” to see each role's screens. Synthetic data only.`
-      : `Open demo: viewing as ${ROLES[view as keyof typeof ROLES]} (${actor.name}) with that role's real permissions. Synthetic data only.`
+      ? `Demo · all access · synthetic data`
+      : `Demo · ${ROLES[view as keyof typeof ROLES]} view · synthetic data`
     : info.persistent
     ? "Demonstration system with synthetic data. Not a validated diagnostic workstation or medical device."
     : "Ephemeral demo database: synthetic data is re-created when the server restarts. Not for clinical use.";

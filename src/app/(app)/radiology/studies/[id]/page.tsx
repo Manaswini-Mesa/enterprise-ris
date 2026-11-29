@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ImageOff, Printer } from "lucide-react";
+import { SyntheticViewer } from "@/components/synthetic-viewer";
 import { ActionButton, ActionForm } from "@/components/client";
 import {
   Alert, Badge, Card, EmptyState, Field, KeyValues, PageHeader, PriorityBadge, StatusBadge, Table, Td, Th, btnCls, cx, inputCls,
@@ -143,11 +144,16 @@ export default async function StudyWorkspacePage({ params, searchParams }: { par
                 </Alert>
               </div>
             ) : (
-              <div className="mt-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-                <div className="flex min-h-40 flex-col items-center justify-center rounded-md border border-dashed border-line bg-canvas p-4 text-center">
-                  <ImageOff className="mb-2 h-6 w-6 text-muted" aria-hidden />
-                  <div className="text-sm font-medium text-navy">Demonstration mode — synthetic metadata, no diagnostic images</div>
-                  <div className="mt-1 text-xs text-muted">This system is not a diagnostic viewer. {imaging.viewerNote}</div>
+              <div className="mt-3 grid gap-3 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+                <div>
+                  {imaging.series.length > 0 ? (
+                    <SyntheticViewer series={imaging.series} modality={s.modality_id} />
+                  ) : (
+                    <div className="flex min-h-40 flex-col items-center justify-center rounded-md border border-dashed border-line bg-canvas p-4 text-center">
+                      <ImageOff className="mb-2 h-6 w-6 text-muted" aria-hidden />
+                      <div className="text-sm font-medium text-navy">No series metadata</div>
+                    </div>
+                  )}
                   {imaging.viewerUrl && <a href={imaging.viewerUrl} target="_blank" rel="noreferrer" className={cx(btnCls.secondary, "mt-2")}>Open in external viewer</a>}
                 </div>
                 <Table>

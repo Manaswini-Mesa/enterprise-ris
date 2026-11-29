@@ -63,7 +63,9 @@ export function PageHeader({ title, subtitle, actions, crumbs }: {
           </nav>
         )}
         <h1 className="text-xl font-semibold text-navy">{title}</h1>
-        {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
+        {subtitle && (typeof subtitle !== "string" || subtitle.length <= 70
+          ? <p className="mt-0.5 text-sm text-muted">{subtitle}</p>
+          : <p className="mt-0.5 text-sm text-muted"><span title={subtitle} className="cursor-help rounded-full border border-line px-1.5 text-xs">ⓘ About this page</span></p>)}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -167,7 +169,7 @@ export function Tabs({ tabs }: { tabs: { href: string; label: string; active?: b
 export const inputCls =
   "w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:bg-canvas";
 export const btnCls = {
-  primary: "inline-flex items-center justify-center gap-1.5 rounded-md bg-brand px-3 py-1.5 text-sm font-semibold text-sidebar hover:bg-navy disabled:opacity-50",
+  primary: "inline-flex items-center justify-center gap-1.5 rounded-md bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:bg-navy disabled:opacity-50",
   secondary: "inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink hover:border-brand/50 hover:text-navy disabled:opacity-50",
   danger: "inline-flex items-center justify-center gap-1.5 rounded-md border border-crit/30 bg-surface px-3 py-1.5 text-sm font-medium text-crit hover:bg-crit-soft disabled:opacity-50",
   ghost: "inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-sm text-brand hover:bg-brand-soft disabled:opacity-50",

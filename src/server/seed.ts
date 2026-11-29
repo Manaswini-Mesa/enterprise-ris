@@ -175,10 +175,10 @@ export async function seedDemoData(db: Seeder, nowArg?: Date) {
     type Shift = { s: number; e: number; bs: number; be: number };
     const radShift: Record<string, Shift | null> = {}; // key `${radId}|${date}`
     const techShift: Record<string, Shift | null> = {};
-    for (let d = -14; d <= 14; d++) {
+    for (let d = -45; d <= 14; d++) {
       const date = addDaysStr(today, d);
       for (const r of rads) {
-        const off = (d + 14 + r.idx) % 7 === 0;
+        const off = (d + 49 + r.idx) % 7 === 0;
         const leave = r.idx === 8 && d >= -2 && d <= 4;
         const sick = r.idx === 5 && d === 0;
         const evening = r.idx === 9 || (r.idx === 4 && d % 2 === 0);
@@ -195,9 +195,9 @@ export async function seedDemoData(db: Seeder, nowArg?: Date) {
         radShift[`${r.id}|${date}`] = leave || sick ? null : { s: +s, e: +e, bs: +bs, be: +be };
       }
       for (const t of techs) {
-        const off = (d + 14 + t.idx * 2) % 7 === 0;
+        const off = (d + 49 + t.idx * 2) % 7 === 0;
         if (off) { techShift[`${t.id}|${date}`] = null; continue; }
-        const late = Math.floor((d + 14) / 7) % 2 === 1 && t.idx % 2 === 1;
+        const late = Math.floor((d + 49) / 7) % 2 === 1 && t.idx % 2 === 1;
         const [st, en] = late ? ["12:00", "22:00"] : ["06:30", "16:30"];
         const s = zonedInstant(date, st), e = zonedInstant(date, en);
         const bs = zonedInstant(date, late ? "17:00" : "12:00"), be = addMinutes(bs, 30);
@@ -241,10 +241,11 @@ export async function seedDemoData(db: Seeder, nowArg?: Date) {
       if (!temp) await ins(c, "patient_identifiers", { patient_id: id, system: "urn:demo:abha", value: `91-${String(1000 + i).padStart(4, "0")}-${String(5000 + i * 7).padStart(4, "0")}-DEMO` });
       pats.push({ id, mrn, name, type });
     }
-    await ins(c, "patient_merge_requests", {
-      hospital_id: H, source_patient_id: pats[47].id, target_patient_id: pats[7].id, reason: "Same DOB, similar name, same referring doctor — likely duplicate registration",
-      requested_by: U("frontdesk@demo.ris"),
-    });
+    for (const [src, dst, reason] of [[47, 7, "Same DOB and similar name"], [46, 12, "Same phone number"], [45, 20, "Registered twice at the front desk"]] as const) {
+      await ins(c, "patient_merge_requests", {
+        hospital_id: H, source_patient_id: pats[src].id, target_patient_id: pats[dst].id, reason, requested_by: U("frontdesk@demo.ris"),
+      });
+    }
 
     // ------------------------------------------------------------ booking engine (in-memory ledger for the seed)
     const ledger: Record<string, Interval[]> = {};
@@ -346,10 +347,10 @@ export async function seedDemoData(db: Seeder, nowArg?: Date) {
     // --- Historical days: 65 appointments, every 5th is cancelled / no-show / rescheduled.
     let k = 0;
     const toReschedule: { orderId: string; patient: Pat; proc: Proc; from: string; priority: string }[] = [];
-    for (let d = -14; d <= -1 && k < 65; d++) {
+    for (let d = -45; d <= -1 && k < 110; d++) {
       const date = addDaysStr(today, d);
-      const perDay = d >= -5 ? 5 : 4;
-      for (let n = 0; n < perDay && k < 65; n++, k++) {
+      const perDay = d >= -7 ? 4 : 2;
+      for (let n = 0; n < perDay && k < 110; n++, k++) {
         const p = nextPatient();
         const sl = findSlot(zonedInstant(date, `${String(8 + n * 2).padStart(2, "0")}:${pick(["00", "15", "30", "45"])}`), { patient: p.id, ignoreBlocks: false });
         if (!sl) { k--; continue; }
@@ -575,6 +576,16 @@ export async function seedDemoData(db: Seeder, nowArg?: Date) {
       await mkTask(s.id, m, s.completed, assignee ? "ASSIGNED" : "UNASSIGNED", assignee ?? null);
     }
     for (const m of todayInProgress) await mkStudy(m, "IN_PROGRESS", "pending");
+
+    // Sample reporting session for the demo department head (default "All access" identity).
+    const sampleRep = await c.one<{ id: string; task_id: string | null }>(
+      `SELECT r.id, r.task_id FROM radiology_reports r JOIN studies s ON s.id=r.study_id
+       WHERE r.status='IN_PROGRESS' ORDER BY (s.modality_id IN ('MR','CT')) DESC LIMIT 1`);
+    if (sampleRep) {
+      await c.query("UPDATE radiology_reports SET author_id=$2, findings=$3, impression=$4 WHERE id=$1", [sampleRep.id, rads[0].id,
+        "No acute intracranial haemorrhage. Ventricles normal in size. Mild periventricular white-matter change.", ""]);
+      if (sampleRep.task_id) await c.query("UPDATE reporting_tasks SET assigned_to=$2 WHERE id=$1", [sampleRep.task_id, rads[0].id]);
+    }
 
     // Addendum on one published report.
     const published = reportRows.filter((r) => r.status === "PUBLISHED");

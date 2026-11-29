@@ -1,5 +1,5 @@
 import { FilterBar } from "@/components/client";
-import { ChartCard, Columns, HBars } from "@/components/charts";
+import { ChartCard, Columns, Donut, HBars } from "@/components/charts";
 import { Kpi, KpiGrid, PageHeader, btnCls } from "@/components/ui";
 import { label } from "@/lib/workflow-states";
 import { dataset, parseFilters, type Dataset } from "@/server/analytics";
@@ -35,7 +35,7 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title="Reports & Analytics" subtitle={`All figures computed from stored records · ${f.from} to ${f.to} (Asia/Kolkata)`}
+      <PageHeader title="Reports & Analytics" subtitle={`${f.from} → ${f.to}`}
         actions={exp ? (
           <>
             <a className={btnCls.secondary} href={`/analytics/export?format=xls&${qs}`}>Excel</a>
@@ -82,16 +82,19 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
           <HBars max={100} unit="%" data={ds.sla.rows.map((r) => ({ label: `${r.modality} · ${label(String(r.priority))}`, value: num(r.compliance_pct), display: `${r.compliance_pct ?? "—"}%`, hint: `${r.within_sla}/${r.reports}` }))} />
         </ChartCard>
         <ChartCard title="Peer-review outcomes" subtitle="Cases by classification" data={ds.peer.rows.map((r) => ({ label: label(String(r.outcome)), value: num(r.cases) }))}>
-          <HBars data={ds.peer.rows.map((r) => ({ label: label(String(r.outcome)), value: num(r.cases) }))} />
+          <Donut data={ds.peer.rows.map((r) => ({ label: label(String(r.outcome)), value: num(r.cases) }))}
+            colors={ds.peer.rows.map((r) => ({ none: "#16A34A", minor: "#2563EB", moderate: "#EAB308", major: "#F97316", critical: "#DC2626" } as Record<string, string>)[String(r.outcome)] ?? "#9CA3AF")} />
         </ChartCard>
         <ChartCard title="Discrepancy rate by modality" subtitle={ds.discrepancy.subtitle} unit="%" data={ds.discrepancy.rows.map((r) => ({ label: String(r.modality), value: num(r.rate_pct), display: `${r.rate_pct ?? "—"}%`, hint: `${r.discrepancies}/${r.reviewed} · ${r.significant} major/critical` }))}>
           <HBars max={100} unit="%" data={ds.discrepancy.rows.map((r) => ({ label: String(r.modality), value: num(r.rate_pct), display: `${r.rate_pct ?? "—"}%`, hint: `${r.discrepancies}/${r.reviewed}` }))} />
         </ChartCard>
         <ChartCard title="QA audit completion" subtitle="Audits by status" data={ds.audits.rows.map((r) => ({ label: label(String(r.status)), value: num(r.audits), hint: `${r.overdue} overdue` }))}>
-          <HBars data={ds.audits.rows.map((r) => ({ label: label(String(r.status)), value: num(r.audits), hint: `${r.overdue} overdue` }))} />
+          <Donut data={ds.audits.rows.map((r) => ({ label: label(String(r.status)), value: num(r.audits) }))}
+            colors={ds.audits.rows.map((r) => ({ CLOSED: "#16A34A", COMPLETED: "#2563EB", IN_PROGRESS: "#60A5FA", PLANNED: "#EAB308", CANCELLED: "#9CA3AF" } as Record<string, string>)[String(r.status)] ?? "#9CA3AF")} />
         </ChartCard>
         <ChartCard title="CAPA closure" subtitle="CAPA by stage" data={ds.capa.rows.map((r) => ({ label: label(String(r.status)), value: num(r.capa), hint: `${r.overdue} overdue` }))}>
-          <HBars data={ds.capa.rows.map((r) => ({ label: label(String(r.status)), value: num(r.capa), hint: `${r.overdue} overdue` }))} />
+          <Donut data={ds.capa.rows.map((r) => ({ label: label(String(r.status)), value: num(r.capa) }))}
+            colors={ds.capa.rows.map((r) => r.status === "CLOSED" ? "#16A34A" : ["#BFDBFE", "#93C5FD", "#60A5FA", "#3B82F6", "#1D4ED8"][["IDENTIFIED", "RISK_ASSESSED", "ACTION_ASSIGNED", "IMPLEMENTATION", "VERIFICATION"].indexOf(String(r.status))] ?? "#9CA3AF")} />
         </ChartCard>
         <ChartCard title="Incident trends" subtitle="Incidents by category" data={ds.incidents.rows.map((r) => ({ label: label(String(r.category)), value: num(r.incidents), hint: `${r.high_or_critical} high/critical · ${r.open} open` }))}>
           <HBars data={ds.incidents.rows.map((r) => ({ label: label(String(r.category)), value: num(r.incidents), hint: `${r.high_or_critical} high/critical · ${r.open} open` }))} />

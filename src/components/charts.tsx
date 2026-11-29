@@ -6,9 +6,9 @@ import type { ReactNode } from "react";
  * and a table view for every chart (identity/value never depend on colour).
  */
 
-const BAR = "#5B9BD5";
-const GRID = "#24324A";
-const INK = "#94A3B8";
+const BAR = "#2563EB";
+const GRID = "#E5E7EB";
+const INK = "#6B7280";
 
 export type Datum = { label: string; value: number; display?: string; hint?: string };
 
@@ -21,7 +21,7 @@ export function ChartCard({ title, subtitle, children, data, unit, empty }: {
     <section className="rounded-lg border border-line bg-surface">
       <header className="border-b border-line px-4 py-2.5">
         <h2 className="text-sm font-semibold text-navy">{title}</h2>
-        {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
+        
       </header>
       <div className="p-4">
         {data.length === 0 ? <p className="py-8 text-center text-sm text-muted">{empty ?? "No records in this period."}</p> : children}
@@ -104,5 +104,41 @@ export function Columns({ data, unit = "", height = 160 }: { data: Datum[]; unit
         );
       })}
     </svg>
+  );
+}
+
+/** Donut for part-to-whole with few categories. Each slice gets an explicit colour (status colours where meaningful) and a labelled legend. */
+export function Donut({ data, colors }: { data: Datum[]; colors: string[] }) {
+  const total = data.reduce((n, d) => n + d.value, 0) || 1;
+  const R = 52, C = 2 * Math.PI * R;
+  let acc = 0;
+  return (
+    <div className="flex flex-wrap items-center gap-5">
+      <svg viewBox="0 0 140 140" className="h-36 w-36 shrink-0" role="img" aria-label="Donut chart">
+        <circle cx="70" cy="70" r={R} fill="none" stroke="#F3F4F6" strokeWidth="18" />
+        {data.map((d, i) => {
+          const len = (d.value / total) * C;
+          const el = (
+            <circle key={d.label} cx="70" cy="70" r={R} fill="none" stroke={colors[i % colors.length]} strokeWidth="18"
+              strokeDasharray={`${Math.max(0, len - 2)} ${C}`} strokeDashoffset={-acc} transform="rotate(-90 70 70)">
+              <title>{`${d.label}: ${d.value}`}</title>
+            </circle>
+          );
+          acc += len;
+          return el;
+        })}
+        <text x="70" y="68" textAnchor="middle" fontSize="22" fontWeight="600" fill="#0B1220">{total === 1 && data.every((d) => !d.value) ? 0 : data.reduce((n, d) => n + d.value, 0)}</text>
+        <text x="70" y="86" textAnchor="middle" fontSize="10" fill="#6B7280">total</text>
+      </svg>
+      <ul className="space-y-1 text-xs">
+        {data.map((d, i) => (
+          <li key={d.label} className="flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-sm" style={{ background: colors[i % colors.length] }} aria-hidden />
+            <span className="text-ink">{d.label}</span>
+            <span className="tabular font-medium text-navy">{d.value}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

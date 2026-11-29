@@ -33,12 +33,19 @@ export default async function RadiologyDashboard() {
   const nextUp = queue.filter((r) => (me && r.assigned_to === me) || r.task_status === "UNASSIGNED").slice(0, 8);
   const canClaim = can(actor, "report.claim") && !!me;
   const W = "/radiology/worklist";
+  // Sample reporting session: my most recent open report, else any open report (read-only for others).
+  const sample = myDrafts[0] ?? await db.one<{ study_id: string }>(
+    "SELECT study_id FROM radiology_reports WHERE hospital_id=$1 AND status IN ('IN_PROGRESS','DRAFT') ORDER BY updated_at DESC LIMIT 1", [actor.hospitalId]);
   const stageScan = tat.stages.find((s) => s.key === "scan_to_report")!;
 
   return (
     <div>
-      <PageHeader title="Radiologist workspace" subtitle={`${actor.name} · ${new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long" })}`}
-        actions={<><LinkButton href={W} variant="primary">Open worklist</LinkButton><LinkButton href="/radiology/critical">Critical findings</LinkButton></>} />
+      <PageHeader title="Radiologist workspace" subtitle={actor.name}
+        actions={<>
+          {sample && <LinkButton href={`/radiology/studies/${sample.study_id}`} variant="primary">Open sample report</LinkButton>}
+          <LinkButton href={W} variant={sample ? "secondary" : "primary"}>Worklist</LinkButton>
+          <LinkButton href="/radiology/critical">Critical findings</LinkButton>
+        </>} />
 
       {unavailable.map((u) => (
         <div key={u.id} className="mb-3">
