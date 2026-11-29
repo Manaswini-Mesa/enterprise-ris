@@ -36,7 +36,7 @@ describe("peer review workflow", () => {
     await query("UPDATE radiology_reports SET verifier_id=NULL WHERE id=$1", [reportId]);
     const res = await selectCaseManually(head, { reportId, source: "complaint", reason: "Referrer queried the impression", blind: true, dueDays: 5 });
     caseId = (res as { data: string }).data;
-  });
+  }, 600_000);
   afterAll(closeDb);
 
   it("rejects re-selecting a report that is already under review", async () => {

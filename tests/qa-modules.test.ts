@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeDb, db, one, query, tx } from "@/server/db";
 import { systemActor } from "@/server/core";
 import { addDaysStr, localDateStr } from "@/lib/time";
@@ -17,6 +17,8 @@ async function err(p: Promise<unknown>) {
 const uid = async (email: string) => (await one<{ id: string }>("SELECT id FROM users WHERE email=$1", [email]))!.id;
 
 describe("QA module", () => {
+  // First query migrates + seeds the in-memory database; give it room on a busy machine.
+  beforeAll(async () => { await one("SELECT 1"); }, 600_000);
   afterAll(closeDb);
 
   it("computeKpis matches direct SQL counts on seeded data", async () => {
@@ -42,7 +44,7 @@ describe("QA module", () => {
     const crit = (await one<{ n: number }>("SELECT count(*)::int n FROM critical_findings WHERE hospital_id=$1 AND identified_at >= $2 AND identified_at < $3",
       [qa.hospitalId, s, e]))!.n;
     expect(get("critical_comm_compliance").denominator).toBe(crit);
-  });
+  }, 300_000);
 
   it("reports missing data instead of inventing a value", async () => {
     const qa = await asUser("qa@demo.ris");
@@ -148,5 +150,17 @@ describe("QA module", () => {
     expect((await generateQaReport(qa, "monthly_quality", { from, to })).rows.length).toBeGreaterThan(0);
     const auditor = await asUser("auditor@demo.ris");
     expect((await err(generateQaReport(auditor, "doctor", { from, to }))).code).toBe("FORBIDDEN");
+  });
+});
+
+describe("Excel export", () => {
+  it("escapes XML special characters and control characters", async () => {
+    const { toSpreadsheetML } = await import("@/server/qa/spreadsheet");
+    const out = toSpreadsheetML({ type: "capa_status", title: "T & <x>", from: "2026-01-01", to: "2026-01-31", notes: [],
+      columns: [{ key: "a", label: "A\"'" }, { key: "n", label: "N" }], rows: [{ a: "<b>&\u0001", n: 3 }] });
+    expect(out).toContain("T &amp; &lt;x&gt;");
+    expect(out).toContain("A&quot;&apos;");
+    expect(out).toContain("&lt;b&gt;&amp;</Data>");
+    expect(out).toContain('<Data ss:Type="Number">3</Data>');
   });
 });

@@ -41,6 +41,7 @@ export const NAV: NavItem[] = [
       { label: "Cases", href: "/peer-review/cases", any: ["peer.read"] },
       { label: "Discrepancies", href: "/peer-review/discrepancies", any: ["peer.adjudicate", "peer.individual"] },
       { label: "Learning", href: "/peer-review/learning", any: ["peer.read", "peer.review"] },
+      { label: "Rules", href: "/peer-review/rules", any: ["peer.configure"] },
     ],
   },
   {
@@ -50,6 +51,7 @@ export const NAV: NavItem[] = [
       { label: "Audits", href: "/qa/audits", any: ["qa.read"] },
       { label: "CAPA", href: "/qa/capa", any: ["capa.work", "capa.manage"] },
       { label: "Incidents", href: "/qa/incidents", any: ["incident.report"] },
+      { label: "Reports", href: "/qa/reports", any: ["qa.read"] },
     ],
   },
   { key: "analytics", label: "Reports & Analytics", href: "/analytics", icon: "BarChart3", any: ["analytics.read"] },

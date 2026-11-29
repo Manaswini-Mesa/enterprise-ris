@@ -9,7 +9,9 @@ import { capaDeadlineCheck } from "../qa/capa";
 import { computeKpis, snapshotKpis } from "../qa/kpis";
 
 type H = (c: Queryable, a: Actor, now: Date) => Promise<string>;
-const summary = (r: unknown) => (typeof r === "string" ? r : typeof r === "number" ? `${r} item(s) processed` : JSON.stringify(r ?? "done").slice(0, 500));
+const summary = (r: unknown) =>
+  r && typeof r === "object" && "summary" in r ? String((r as { summary: unknown }).summary)
+    : typeof r === "string" ? r : typeof r === "number" ? `${r} item(s) processed` : JSON.stringify(r ?? "done").slice(0, 500);
 
 /** Job handlers delegating to the peer-review and QA services. */
 export const MODULE_HANDLERS: Record<string, H> = {

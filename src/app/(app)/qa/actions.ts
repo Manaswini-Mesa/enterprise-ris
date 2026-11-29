@@ -1,5 +1,6 @@
 "use server";
 
+import { zonedInstant } from "@/lib/time";
 import { formObject, runAction } from "@/server/action";
 import { actorFor } from "@/server/auth";
 import {
@@ -120,7 +121,7 @@ export async function reportIncidentAction(fd: FormData) {
   const f = formObject(fd);
   return runAction(async () => {
     const r = await reportIncident(await actorFor("incident.report"), {
-      occurredAt: f.occurred_at, category: f.category, severity: f.severity, description: f.description,
+      occurredAt: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(f.occurred_at ?? "") ? zonedInstant(f.occurred_at.slice(0, 10), f.occurred_at.slice(11, 16)).toISOString() : f.occurred_at, category: f.category, severity: f.severity, description: f.description,
       patientMrn: f.patient_mrn, accession: f.accession, isSensitive: f.is_sensitive === "on",
     });
     return { data: r.id, message: `Incident ${r.incidentNo} reported.` };
