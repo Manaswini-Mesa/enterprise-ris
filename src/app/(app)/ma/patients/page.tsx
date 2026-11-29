@@ -29,7 +29,7 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
             <summary className="cursor-pointer rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-navy">Emergency: unknown patient</summary>
             <Card className="mt-2">
               <ActionForm action={emergencyPatientAction} submitLabel="Issue temporary identity" resetOnSuccess
-                onSuccessHref={(d) => `/ma/patients/${(d as { id: string }).id}`}>
+                onSuccessHref="/ma/patients/{id}">
                 <p className="text-xs text-muted">Creates “Unknown &lt;gender&gt; EMG-xxxx” flagged temporary. Reconcile or merge once identity is known.</p>
                 <Field label="Apparent gender" required>
                   <select name="gender" className={inputCls} defaultValue="unknown"><option value="male">Male</option><option value="female">Female</option><option value="unknown">Unknown</option></select>

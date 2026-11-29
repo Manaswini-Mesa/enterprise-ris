@@ -31,7 +31,16 @@ function mulberry32(a: number) {
   };
 }
 
+/** Deterministic ids: identical demo data (and links) on every server instance seeded in the same hour. */
+const idSeq: Record<string, number> = {};
+function detId(table: string) {
+  idSeq[table] = (idSeq[table] ?? 0) + 1;
+  const h = createHash("sha1").update(`${table}:${idSeq[table]}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
 async function ins(c: Queryable, table: string, row: Record<string, unknown>): Promise<string> {
+  if (!("id" in row)) row = { id: detId(table), ...row };
   const keys = Object.keys(row);
   const vals = keys.map((k) => {
     const v = row[k];
@@ -46,7 +55,9 @@ type Interval = [number, number];
 const overlaps = (a: Interval, b: Interval) => a[0] < b[1] && b[0] < a[1];
 
 export async function seedDemoData(db: Seeder, nowArg?: Date) {
-  const now = nowArg ?? new Date();
+  for (const k of Object.keys(idSeq)) delete idSeq[k];
+  // Anchor to the start of the current hour so concurrently seeded instances produce identical data.
+  const now = nowArg ?? new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000);
   const rand = mulberry32(20261129);
   const pick = <T,>(xs: readonly T[]) => xs[Math.floor(rand() * xs.length)];
   const between = (a: number, b: number) => a + Math.floor(rand() * (b - a + 1));

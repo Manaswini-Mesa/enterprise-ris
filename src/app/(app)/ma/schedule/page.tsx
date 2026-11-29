@@ -38,7 +38,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
     patient: string; procedure: string; modality_id: string; priority: string; needs_review: boolean; day: string;
   }>(
     `SELECT a.id, a.appointment_no, a.status, a.start_at, a.end_at, a.room_id, a.radiologist_id, a.technician_id, p.full_name patient, pr.name procedure,
-       pr.modality_id, o.priority, a.needs_review, to_char((a.start_at AT TIME ZONE 'Asia/Kolkata')::date, 'YYYY-MM-DD') day
+       pr.modality_id, o.priority, a.needs_review, to_char((a.start_at AT TIME ZONE 'Asia/Kolkata')::date, 'YYYY-MM-DD') AS day
      FROM appointments a JOIN patients p ON p.id=a.patient_id JOIN procedures pr ON pr.id=a.procedure_id JOIN radiology_orders o ON o.id=a.order_id
      WHERE a.hospital_id=$1 AND (a.start_at AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $2::date AND $3::date AND a.status <> 'RESCHEDULED'
        AND a.room_id = ANY($4::uuid[]) ${sp.modality ? "AND pr.modality_id=$5" : ""}

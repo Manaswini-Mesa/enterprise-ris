@@ -34,7 +34,7 @@ export default async function Incidents({ searchParams }: { searchParams: Promis
             desc: i.restricted ? "Restricted" : i.description, owner: i.owner_name ?? "" },
         }))} />
       <Card title="Report an incident" className="mt-5">
-        <ActionForm action={reportIncidentAction} submitLabel="Report incident" onSuccessHref={(id) => `/qa/incidents/${id}`}>
+        <ActionForm action={reportIncidentAction} submitLabel="Report incident" onSuccessHref="/qa/incidents/{id}">
           <div className="grid gap-3 md:grid-cols-3">
             <Field label="Occurred at" required><input type="datetime-local" name="occurred_at" className={inputCls} /></Field>
             <Field label="Category" required><select name="category" className={inputCls}>{INCIDENT_CATEGORIES.map((c) => <option key={c} value={c}>{label(c)}</option>)}</select></Field>

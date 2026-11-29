@@ -40,7 +40,7 @@ export default async function CapaList({ searchParams }: { searchParams: Promise
         }))} />
       {can(actor, "capa.manage") && (
         <Card title="Raise a CAPA" className="mt-5">
-          <ActionForm action={createCapaAction} submitLabel="Raise CAPA" onSuccessHref={(id) => `/qa/capa/${id}`}>
+          <ActionForm action={createCapaAction} submitLabel="Raise CAPA" onSuccessHref="/qa/capa/{id}">
             <div className="grid gap-3 md:grid-cols-4">
               <Field label="Problem" required className="md:col-span-4"><textarea name="problem" rows={2} className={inputCls} /></Field>
               <Field label="Source"><select name="source_type" className={inputCls}><option value="other">Other</option><option value="audit">Audit</option><option value="incident">Incident</option><option value="peer_review">Peer review</option></select></Field>

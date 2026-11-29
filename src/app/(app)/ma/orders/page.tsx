@@ -31,7 +31,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         <details open={sp.new === "1"} className="mb-4">
           <summary className="cursor-pointer rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-navy">Create order</summary>
           <Card className="mt-2">
-            <ActionForm action={createOrderAction} submitLabel="Create order" onSuccessHref={(id) => `/ma/orders/${id}`}>
+            <ActionForm action={createOrderAction} submitLabel="Create order" onSuccessHref="/ma/orders/{id}">
               <div className="grid gap-3 lg:grid-cols-3">
                 <Field label="Patient" required hint={<Link href="/ma/patients?register=1" className="text-brand underline">Not registered? Register first</Link>}>
                   <PatientPicker patients={patients} defaultId={sp.patient} />

@@ -35,7 +35,7 @@ export default async function Audits({ searchParams }: { searchParams: Promise<R
         })} />
       {can(actor, "qa.audit.manage") && (
         <Card title="Plan a new audit" className="mt-5">
-          <ActionForm action={createAuditAction} submitLabel="Create audit" onSuccessHref={(id) => `/qa/audits/${id}`}>
+          <ActionForm action={createAuditAction} submitLabel="Create audit" onSuccessHref="/qa/audits/{id}">
             <div className="grid gap-3 md:grid-cols-3">
               <Field label="Title" required className="md:col-span-2"><input name="title" className={inputCls} /></Field>
               <Field label="Category" required><select name="category" className={inputCls}>{AUDIT_CATEGORIES.map((c) => <option key={c} value={c}>{label(c)}</option>)}</select></Field>

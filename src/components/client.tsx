@@ -57,7 +57,11 @@ export function ActionForm({
       if (r.ok) {
         setOverride("");
         if (resetOnSuccess) ref.current?.reset();
-        if (onSuccessHref) router.push(typeof onSuccessHref === "function" ? onSuccessHref(r.data) : onSuccessHref);
+        if (onSuccessHref) {
+          const d = r.data as { id?: string } | string | undefined;
+          const id = typeof d === "string" ? d : d?.id ?? "";
+          router.push(typeof onSuccessHref === "function" ? onSuccessHref(r.data) : onSuccessHref.replace("{id}", encodeURIComponent(id)));
+        }
         else router.refresh();
       }
     });

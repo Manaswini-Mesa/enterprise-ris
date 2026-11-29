@@ -15,3 +15,15 @@ Uploading [====================] (271.2KB/271.2KB)
   Inspect         https://vercel.com/manaswini11/enterprise-ris/CTfMXQCGKqQPvH8W6KDu6pTvEkBR
   Production      https://enterprise-brzdmli2b-manaswini11.vercel.app
 Building…
+{
+  "status": "error",
+  "reason": "deploy_failed",
+  "message": "fetch failed",
+  "next": [
+    {
+      "command": "vercel deploy",
+      "when": "retry deploy"
+    }
+  ]
+}
+Error: fetch failed
