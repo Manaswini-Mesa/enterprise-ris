@@ -41,7 +41,7 @@ export async function login(email: string, password: string) {
   const actor = await loadActor(db, u.id);
   if (!actor) throw new AppError("AUTH", "This account has no role assigned. Contact your administrator.", 403);
   let token: string;
-  if (await usePersistentSessions()) {
+  if (await persistentSessionsEnabled()) {
     token = randomBytes(32).toString("base64url");
     const ua = (await headers()).get("user-agent")?.slice(0, 200) ?? null;
     await db.query(
@@ -69,7 +69,7 @@ async function setSessionCookie(token: string) {
  * the next. In that mode sessions are stateless HMAC-signed cookies keyed by email, verifiable
  * by any instance. Set SESSION_SECRET in production.
  */
-async function usePersistentSessions() {
+async function persistentSessionsEnabled() {
   return (await dbInfo()).persistent;
 }
 const SECRET = process.env.SESSION_SECRET
